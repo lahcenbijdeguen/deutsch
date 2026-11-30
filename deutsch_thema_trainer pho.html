@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Deutsch Thema Trainer — iPhone & Offline Edition</title>
+    <style>
+        :root {
+            --bg: #f8f7f4;
+            --surface: #ffffff;
+            --surface-alt: #f1f5f9;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #4338ca;
+            --primary-hover: #3730a3;
+            --primary-soft: #eef2ff;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --amber: #b45309;
+            --amber-soft: #fffbeb;
+            --der: #1d4ed8;
+            --die: #be123c;
+            --das: #047857;
+            --radius: 14px;
+            --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Explicit iOS Touch Reliability */
+        button, .btn, .pill, .step-tab, .theme-btn, .quiz-opt, .flashcard-face, .hl-word, .search-hit, .top-sentences-btn, .bottom-nav-btn {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Header with iPhone Notch / Dynamic Island Safe Area */
+        header {
+            background: #0f172a;
+            color: #fff;
+            padding: calc(10px + var(--safe-top)) 16px 10px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-badge {
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            width: 36px; height: 36px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 15px; flex-shrink: 0;
+        }
+        .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+        .brand p { font-size: 11px; color: #94a3b8; }
+
+        .header-actions {
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        }
+        .stat-pill {
+            background: #1e293b; border: 1px solid #334155;
+            padding: 6px 10px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .stat-green { color: #34d399; }
+        .stat-amber { color: #fbbf24; }
+        .progress-track {
+            width: 54px; height: 6px; background: #334155; border-radius: 99px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: #10b981; width: 0%; transition: width 0.3s ease;
+        }
+
+        .mobile-drawer-trigger {
+            display: none;
+            min-height: 44px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #fff;
+            font-weight: 700;
+            font-size: 13px;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* iPhone Quick Look / Safari Banner */
+        .ios-banner {
+            background: #fef3c7;
+            border-bottom: 1px solid #f59e0b;
+            color: #78350f;
+            padding: 10px 16px;
+            font-size: 12.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .ios-banner strong { font-weight: 700; }
+        .ios-banner-close {
+            min-width: 36px; min-height: 36px;
+            border-radius: 8px; border: 1px solid #d97706;
+            background: #fffbeb; color: #78350f; font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* Toast Notification */
+        .app-toast {
+            position: fixed;
+            bottom: calc(78px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            z-index: 90;
+            max-width: 92vw;
+            text-align: center;
+            display: none;
+        }
+
+        /* Layout */
+        .app-shell {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 14px 16px calc(24px + var(--safe-bottom)) 16px;
+            display: grid;
+            grid-template-columns: 295px 1fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 899px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+                padding-bottom: calc(88px + var(--safe-bottom));
+            }
+            .mobile-drawer-trigger { display: inline-flex; }
+            .brand p { display: none; }
+            .desktop-only { display: none !important; }
+        }
+
+        /* Sidebar / Slide-over Mobile Drawer */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 55;
+        }
+        .sidebar-backdrop.open { display: block; }
+
+        .sidebar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 74px;
+            max-height: calc(100vh - 90px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 899px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: min(330px, 88vw);
+                max-height: 100vh;
+                border-radius: 0 18px 18px 0;
+                z-index: 60;
+                padding-top: calc(14px + var(--safe-top));
+                padding-bottom: calc(18px + var(--safe-bottom));
+                transform: translateX(-105%);
+                transition: transform 0.24s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+
+        .drawer-mobile-head {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        @media (max-width: 899px) {
+            .drawer-mobile-head { display: flex; }
+        }
+
+        .search-box {
+            position: relative; margin-bottom: 10px;
+        }
+        .search-box input {
+            width: 100%; min-height: 44px; padding: 9px 36px 9px 12px;
+            border: 1px solid var(--border); border-radius: 10px;
+            font-size: 16px; background: var(--surface-alt); outline: none;
+        }
+        .search-box input:focus { background: #fff; border-color: var(--primary); }
+        .clear-btn {
+            position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: var(--text-muted);
+            font-size: 16px; min-width: 36px; min-height: 36px; display: none;
+            align-items: center; justify-content: center;
+        }
+
+        .top-sentences-btn {
+            width: 100%; min-height: 48px; padding: 10px 12px; margin-bottom: 10px;
+            background: var(--amber-soft); border: 1px solid #fde68a;
+            border-radius: 10px; text-align: left;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .top-sentences-btn:active { background: #fef3c7; }
+        .top-sentences-btn strong { display: block; font-size: 13px; color: #78350f; }
+        .top-sentences-btn span { font-size: 11px; color: #92400e; }
+
+        .search-results {
+            max-height: 220px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            margin-bottom: 10px; background: var(--primary-soft); border: 1px solid #c7d2fe;
+            border-radius: 10px; padding: 6px; display: none;
+        }
+        .search-hit {
+            width: 100%; min-height: 44px; text-align: left; background: #fff;
+            border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+            margin-bottom: 4px; font-size: 13px;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+        }
+
+        .theme-list {
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+            display: flex; flex-direction: column; gap: 5px; padding-right: 2px; flex: 1;
+        }
+        .theme-btn {
+            width: 100%; min-height: 46px; text-align: left; border: 1px solid transparent;
+            background: transparent; padding: 9px 10px; border-radius: 10px;
+        }
+        .theme-btn:active { background: var(--surface-alt); }
+        .theme-btn.active {
+            background: #0f172a; color: #fff;
+        }
+        .theme-btn-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            font-size: 13px; font-weight: 600; margin-bottom: 4px;
+        }
+        .theme-badge {
+            font-size: 10.5px; padding: 2px 6px; border-radius: 6px;
+            background: var(--surface-alt); color: var(--text-muted); font-weight: 700;
+        }
+        .theme-btn.active .theme-badge { background: var(--primary); color: #fff; }
+        .mini-bar {
+            height: 3px; background: #e2e8f0; border-radius: 99px; overflow: hidden;
+        }
+        .theme-btn.active .mini-bar { background: #334155; }
+        .mini-bar-fill { height: 100%; background: #10b981; }
+
+        /* Main Area */
+        .main-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-header-top {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px;
+        }
+        .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+        .badge {
+            font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+            border: 1px solid var(--border); background: var(--surface-alt);
+        }
+        .badge-indigo { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+        .badge-green { background: var(--success-soft); color: var(--success); border-color: #a7f3d0; }
+        .badge-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+
+        .theme-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+        .theme-subtitle { font-size: 13px; color: var(--text-muted); }
+
+        /* Desktop 5-Step Tabs */
+        .step-tabs {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+            border-top: 1px solid var(--border); padding-top: 14px; margin-top: 14px;
+        }
+        @media (max-width: 767px) {
+            .step-tabs { display: none; }
+        }
+        .step-tab {
+            min-height: 54px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
+            background: #fff; text-align: left;
+        }
+        .step-tab.active {
+            border: 2px solid var(--primary); background: var(--primary-soft);
+        }
+        .step-tab-head {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+        .step-dot { width: 8px; height: 8px; border-radius: 50%; background: #cbd5e1; }
+        .step-dot.done { background: #10b981; }
+        .step-tab strong { display: block; font-size: 13px; color: var(--text); }
+        .step-tab span { font-size: 11px; color: var(--text-muted); }
+
+        /* Fixed Bottom Navigation Bar on Mobile (< 768px) */
+        .bottom-nav {
+            display: none;
+        }
+        @media (max-width: 767px) {
+            .bottom-nav {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border-top: 1px solid var(--border);
+                padding: 4px 4px calc(4px + var(--safe-bottom)) 4px;
+                z-index: 45;
+                box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+            }
+            .bottom-nav-btn {
+                min-height: 50px;
+                border: none;
+                background: transparent;
+                border-radius: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                color: var(--text-muted);
+                font-size: 10.5px;
+                font-weight: 700;
+                position: relative;
+            }
+            .bottom-nav-btn .b-ico { font-size: 17px; line-height: 1; }
+            .bottom-nav-btn.active {
+                color: var(--primary);
+                background: var(--primary-soft);
+            }
+            .bottom-nav-btn .b-dot {
+                position: absolute;
+                top: 5px;
+                right: 18%;
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: transparent;
+            }
+            .bottom-nav-btn .b-dot.done { background: #10b981; }
+        }
+
+        /* Buttons & Controls (All >= 44px tap height for iOS) */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            min-height: 44px; padding: 9px 14px; border-radius: 10px;
+            font-size: 13px; font-weight: 600;
+            border: 1px solid var(--border); background: #fff; color: var(--text);
+        }
+        .btn:active { transform: scale(0.98); opacity: 0.9; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+        .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+        .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: #c7d2fe; }
+        .btn-sm { min-height: 44px; padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
+
+        .toolbar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .pill-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .pill {
+            min-height: 44px; padding: 7px 12px; border-radius: 10px;
+            font-size: 12.5px; font-weight: 600;
+            border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .pill:active { transform: scale(0.98); }
+        .pill.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+        /* Vocab Grid */
+        .vocab-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;
+        }
+        .vocab-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 12px;
+            padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+            gap: 10px;
+        }
+        .vocab-card.learned { background: #f0fdf4; border-color: #86efac; }
+        .vocab-card.speaking { border: 2px solid var(--primary); box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.15); }
+        .art-der { color: var(--der); font-weight: 800; }
+        .art-die { color: var(--die); font-weight: 800; }
+        .art-das { color: var(--das); font-weight: 800; }
+        .word-main { font-size: 16.5px; font-weight: 700; }
+        .word-trans { font-size: 13.5px; color: var(--text-muted); font-weight: 500; }
+        .word-type {
+            font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em;
+            background: var(--surface-alt); padding: 3px 7px; border-radius: 5px; color: var(--text-muted);
+            font-weight: 700;
+        }
+        .word-ex {
+            background: #f8fafc; border-left: 3px solid #cbd5e1; padding: 8px 10px;
+            border-radius: 0 8px 8px 0; font-size: 13px;
+        }
+        .word-ex em { display: block; font-style: normal; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+        /* Sentences List */
+        .sentence-card {
+            background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+            border-radius: 12px; padding: 14px; margin-bottom: 10px;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+        }
+        .sentence-card.learned { border-left-color: var(--success); background: #f0fdf4; }
+        .sentence-card.speaking { box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.2); }
+        .sentence-de { font-size: 16px; font-weight: 700; margin: 4px 0; }
+        .sentence-en { font-size: 13px; color: var(--text-muted); }
+
+        /* Flashcard & Quiz Boxes */
+        .trainer-box {
+            max-width: 640px; margin: 0 auto; text-align: center;
+            padding: 18px; border: 2px solid #c7d2fe; background: #eef2ff55;
+            border-radius: 16px;
+        }
+        .flashcard-face {
+            min-height: 180px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 10px;
+            background: #fff; border: 1px solid var(--border); border-radius: 14px;
+            padding: 20px; margin: 14px 0;
+            box-shadow: var(--shadow);
+        }
+        .quiz-options {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0;
+        }
+        @media (max-width: 560px) { .quiz-options { grid-template-columns: 1fr; } }
+        .quiz-opt {
+            min-height: 48px; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+            background: #fff; font-weight: 600; font-size: 14px;
+        }
+        .quiz-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+        .quiz-opt.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+        /* Reading & Listening */
+        .passage-text {
+            font-size: 16.5px; line-height: 1.9; color: #1e293b;
+            background: #fcfcfb; border: 1px solid var(--border);
+            border-radius: 12px; padding: 16px;
+        }
+        .passage-text p { margin-bottom: 12px; }
+        .hl-word {
+            display: inline-block;
+            background: #fef08a; border-bottom: 2px solid #eab308;
+            padding: 2px 5px; margin: 1px 0; border-radius: 5px; font-weight: 600;
+        }
+        .word-popup {
+            background: #0f172a; color: #fff; padding: 12px 14px; border-radius: 12px;
+            font-size: 13.5px; margin-bottom: 12px; display: none;
+            align-items: center; justify-content: space-between; gap: 10px;
+        }
+
+        /* Writing */
+        .writing-grid {
+            display: grid; grid-template-columns: 2fr 1fr; gap: 16px;
+        }
+        @media (max-width: 820px) { .writing-grid { grid-template-columns: 1fr; } }
+        textarea.notebook {
+            width: 100%; min-height: 210px; padding: 14px; border-radius: 12px;
+            border: 1px solid #cbd5e1; font-family: inherit; font-size: 16px;
+            line-height: 1.7; resize: vertical; outline: none;
+            background-image: linear-gradient(to bottom, transparent 95%, #f1f5f9 95%);
+            background-size: 100% 1.7em;
+        }
+        textarea.notebook:focus { border-color: var(--primary); }
+        .checklist-scroll {
+            max-height: 340px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .check-item {
+            font-size: 13px; padding: 8px 10px; border-radius: 8px;
+            border: 1px solid var(--border); background: var(--surface-alt);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .check-item.used {
+            background: var(--success-soft); border-color: #6ee7b7; color: #065f46; font-weight: 700;
+        }
+
+        /* Presentation */
+        .timer-display {
+            font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums;
+            color: var(--primary);
+        }
+        .pres-section {
+            border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px;
+            background: #fafafa;
+        }
+        .pres-section textarea {
+            width: 100%; margin-top: 8px; padding: 10px; border-radius: 8px;
+            border: 1px solid #cbd5e1; font-family: inherit; font-size: 16px; min-height: 80px;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+            display: none; align-items: center; justify-content: center;
+            padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom)) 16px;
+            z-index: 70;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: #fff; border-radius: 16px; max-width: 820px; width: 100%;
+            max-height: 84vh; display: flex; flex-direction: column; padding: 18px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
+        }
+        .modal-body {
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+            margin-top: 12px; padding-right: 4px;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <button class="mobile-drawer-trigger" data-action="open-drawer" aria-label="Themen öffnen">☰ Themen (16)</button>
+        <div class="brand-badge desktop-only">DE</div>
+        <div>
+            <h1>Deutsch Thema Trainer</h1>
+            <p>Lesen · Hören · Schreiben · Sprechen — iPhone & Offline</p>
+        </div>
+    </div>
+    <div class="header-actions">
+        <div class="stat-pill">
+            <span class="stat-green" id="hdr-words">✓ 0 / 1100</span>
+            <span>•</span>
+            <span class="stat-amber" id="hdr-sentences">✓ 0 / 160</span>
+            <div class="progress-track desktop-only"><div class="progress-fill" id="hdr-bar"></div></div>
+        </div>
+        <button class="btn btn-sm btn-primary" data-action="open-custom">+ Thema</button>
+    </div>
+</header>
+
+<!-- iPhone Quick Look / Offline Tip Banner -->
+<div class="ios-banner hidden" id="ios-tip-banner">
+    <div>
+        <strong>📱 iPhone Offline-Tipp:</strong> Falls Buttons in der Datei-Vorschau blockiert sind, tippe unten auf <strong>Teilen (↑) → In Safari öffnen</strong> (oder öffne die Datei in der kostenlosen App <em>„HTML Viewer Q“</em>).
+    </div>
+    <button class="ios-banner-close" data-action="dismiss-ios-banner" aria-label="Hinweis schließen">✕</button>
+</div>
+
+<div class="app-toast" id="app-toast"></div>
+
+<!-- Mobile Drawer Backdrop -->
+<div class="sidebar-backdrop" id="sidebar-backdrop" data-action="close-drawer"></div>
+
+<div class="app-shell">
+    <!-- Left Sidebar / Mobile Drawer -->
+    <aside class="sidebar" id="sidebar-drawer">
+        <div class="drawer-mobile-head">
+            <strong style="font-size:16px;">📚 16 Alltagsthemen</strong>
+            <button class="btn btn-sm" data-action="close-drawer">✕ Schließen</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="global-search" placeholder="Wörter & Sätze suchen...">
+            <button class="clear-btn" id="clear-search" data-action="clear-search" aria-label="Suche löschen">✕</button>
+        </div>
+
+        <button class="top-sentences-btn" data-action="open-sentences-modal">
+            <div>
+                <strong>💬 Alltags-Sätze (Top <span id="total-sent-badge">160</span>)</strong>
+                <span>Alle wichtigen Sätze auf einen Blick</span>
+            </div>
+            <strong style="font-size:18px;">→</strong>
+        </button>
+
+        <div class="search-results" id="global-search-results"></div>
+
+        <div style="font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px; display:flex; justify-content:space-between;">
+            <span>Themen auswählen</span>
+            <span id="sidebar-word-total">1.100+ Wörter</span>
+        </div>
+        <div class="theme-list" id="theme-list"></div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-col">
+        <!-- Theme Header & Desktop 5-Step Tabs -->
+        <section class="card">
+            <div class="theme-header-top">
+                <div>
+                    <div class="badges">
+                        <span class="badge badge-indigo" id="theme-level">A1–B1 Alltag</span>
+                        <span class="badge badge-green" id="theme-word-prog">0 / 70 Wörter</span>
+                        <span class="badge badge-amber" id="theme-sent-prog">0 / 10 Sätze</span>
+                    </div>
+                    <h2 class="theme-title" id="theme-title">1. Begrüßung, Zeit & Alltag</h2>
+                    <p class="theme-subtitle" id="theme-subtitle">Greetings, daily routines, time & essential adverbs</p>
+                </div>
+                <button class="btn" id="step-done-btn" data-action="toggle-step-done">○ Schritt abhaken</button>
+            </div>
+
+            <div class="step-tabs">
+                <button class="step-tab active" id="tab-1" data-action="set-step" data-step="1">
+                    <div class="step-tab-head"><span>Schritt 1</span><span class="step-dot" id="dot-1"></span></div>
+                    <strong>Wortschatz</strong>
+                    <span>Wörter & Quiz</span>
+                </button>
+                <button class="step-tab" id="tab-2" data-action="set-step" data-step="2">
+                    <div class="step-tab-head"><span>Schritt 2</span><span class="step-dot" id="dot-2"></span></div>
+                    <strong>Wichtige Sätze</strong>
+                    <span>Redemittel & Lückentext</span>
+                </button>
+                <button class="step-tab" id="tab-3" data-action="set-step" data-step="3">
+                    <div class="step-tab-head"><span>Schritt 3</span><span class="step-dot" id="dot-3"></span></div>
+                    <strong>Lesen & Hören</strong>
+                    <span>Texte & Audio</span>
+                </button>
+                <button class="step-tab" id="tab-4" data-action="set-step" data-step="4">
+                    <div class="step-tab-head"><span>Schritt 4</span><span class="step-dot" id="dot-4"></span></div>
+                    <strong>Schreiben</strong>
+                    <span>E-Mail & Kommentar</span>
+                </button>
+                <button class="step-tab" id="tab-5" data-action="set-step" data-step="5">
+                    <div class="step-tab-head"><span>Schritt 5</span><span class="step-dot" id="dot-5"></span></div>
+                    <strong>Präsentation</strong>
+                    <span>3-Minuten-Timer</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- STEP 1: WORTSCHATZ -->
+        <section id="step-view-1" class="card">
+            <div class="toolbar">
+                <div class="pill-group">
+                    <button class="btn btn-primary" id="vmode-list" data-action="set-vocab-mode" data-mode="list">Wortliste</button>
+                    <button class="btn" id="vmode-quiz" data-action="set-vocab-mode" data-mode="quiz">Karteikarten & Hör-Quiz</button>
+                </div>
+                <div class="pill-group" id="vocab-audio-controls">
+                    <button class="pill active" id="vrate-1" data-action="set-vocab-rate" data-rate="1.0">1.0x</button>
+                    <button class="pill" id="vrate-075" data-action="set-vocab-rate" data-rate="0.75">0.75x</button>
+                    <button class="btn btn-dark" id="play-all-vocab-btn" data-action="play-all-vocab">▶ Alle abspielen</button>
+                </div>
+            </div>
+
+            <div class="toolbar" id="vocab-filter-row" style="border-top:1px solid var(--border); padding-top:10px;">
+                <div class="pill-group">
+                    <button class="pill active" id="vfilt-all" data-action="set-vocab-filter" data-filter="all">Alle</button>
+                    <button class="pill" id="vfilt-noun" data-action="set-vocab-filter" data-filter="noun">Nomen</button>
+                    <button class="pill" id="vfilt-verb" data-action="set-vocab-filter" data-filter="verb">Verben</button>
+                    <button class="pill" id="vfilt-other" data-action="set-vocab-filter" data-filter="other">Adjektive & Mehr</button>
+                    <button class="pill" id="vfilt-unlearned" data-action="set-vocab-filter" data-filter="unlearned">Ungelernte</button>
+                </div>
+                <input type="text" id="theme-word-filter" placeholder="Im Thema filtern..." style="min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+            </div>
+
+            <div class="vocab-grid" id="vocab-grid"></div>
+
+            <!-- Vocab Mini-Trainer -->
+            <div id="vocab-trainer" class="trainer-box hidden">
+                <div class="toolbar" style="justify-content:center;">
+                    <button class="pill active" id="qtype-flash" data-action="set-quiz-type" data-qtype="flash">Karteikarten</button>
+                    <button class="pill" id="qtype-audio" data-action="set-quiz-type" data-qtype="audio">Hör-Quiz</button>
+                    <button class="pill active" id="qscope-theme" data-action="set-quiz-scope" data-qscope="theme">Aktuelles Thema</button>
+                    <button class="pill" id="qscope-all" data-action="set-quiz-scope" data-qscope="all">Zufalls-Mix (1.100+)</button>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:var(--primary);" id="quiz-counter">1 / 70</div>
+
+                <!-- Flashcard View -->
+                <div id="flashcard-area">
+                    <div class="flashcard-face" data-action="flip-flashcard">
+                        <span class="word-type" id="fc-type">Nomen</span>
+                        <div style="font-size:24px; font-weight:800;" id="fc-front">der Morgen</div>
+                        <div id="fc-back" class="hidden" style="margin-top:8px;">
+                            <div style="font-size:17px; font-weight:700; color:var(--success);" id="fc-trans">morning</div>
+                            <div style="font-size:13.5px; color:var(--text-muted); margin-top:4px;" id="fc-ex">Guten Morgen!</div>
+                        </div>
+                        <span style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">(Tippen zum Umdrehen)</span>
+                    </div>
+                    <div class="pill-group" style="justify-content:center;">
+                        <button class="btn btn-dark" data-action="speak-quiz-word">🔊 Anhören</button>
+                        <button class="btn btn-success" data-action="mark-fc-learned">✓ Gelernt & Weiter</button>
+                        <button class="btn" data-action="next-quiz-item">Nächstes →</button>
+                    </div>
+                </div>
+
+                <!-- Audio Quiz View -->
+                <div id="audioquiz-area" class="hidden">
+                    <div style="margin:14px 0;">
+                        <button class="btn btn-dark" style="padding:12px 20px; font-size:14px;" data-action="speak-quiz-word">🔊 Wort anhören (0.85x)</button>
+                    </div>
+                    <div class="quiz-options" id="audio-quiz-options"></div>
+                    <div id="audio-quiz-feedback" style="font-weight:700; font-size:13.5px; min-height:22px; margin-bottom:8px;"></div>
+                    <button class="btn btn-primary" data-action="next-quiz-item">Nächstes Wort →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: WICHTIGE SÄTZE & LÜCKENTEXT -->
+        <section id="step-view-2" class="card hidden">
+            <div class="toolbar">
+                <div class="pill-group">
+                    <button class="btn btn-primary" id="smode-list" data-action="set-sent-mode" data-mode="list">Sätze & Redemittel</button>
+                    <button class="btn" id="smode-cloze" data-action="set-sent-mode" data-mode="cloze">Lückentext-Trainer</button>
+                </div>
+                <div class="pill-group" id="sentence-audio-controls">
+                    <button class="pill active" id="srate-1" data-action="set-sent-rate" data-rate="1.0">1.0x</button>
+                    <button class="pill" id="srate-075" data-action="set-sent-rate" data-rate="0.75">0.75x</button>
+                    <button class="btn btn-dark" id="play-all-sent-btn" data-action="play-all-sent">▶ Alle Sätze anhören</button>
+                </div>
+            </div>
+
+            <div id="sentences-list"></div>
+
+            <div id="cloze-trainer" class="trainer-box hidden">
+                <div class="toolbar" style="justify-content:center;">
+                    <button class="pill active" id="cscope-theme" data-action="set-cloze-scope" data-cscope="theme">Aktuelles Thema</button>
+                    <button class="pill" id="cscope-all" data-action="set-cloze-scope" data-cscope="all">Alle 160+ Sätze</button>
+                </div>
+                <div style="font-size:12px; font-weight:700; color:var(--primary);" id="cloze-counter">1 / 10</div>
+                <div style="background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px; margin:14px 0;">
+                    <span class="badge badge-indigo" id="cloze-sit">Alltag</span>
+                    <p style="font-size:19px; font-weight:700; margin:12px 0;" id="cloze-text"></p>
+                    <p style="font-size:13px; color:var(--text-muted);" id="cloze-en"></p>
+                    <button class="btn btn-sm btn-dark" style="margin-top:10px;" data-action="speak-cloze">🔊 Satz anhören</button>
+                </div>
+                <div class="quiz-options" id="cloze-options"></div>
+                <div id="cloze-feedback" style="font-weight:700; font-size:13.5px; min-height:22px; margin-bottom:8px;"></div>
+                <button class="btn btn-primary" data-action="next-cloze">Nächster Satz →</button>
+            </div>
+        </section>
+
+        <!-- STEP 3: LESEN & HÖREN -->
+        <section id="step-view-3" class="card hidden">
+            <div class="toolbar">
+                <div class="pill-group">
+                    <button class="pill active" id="prate-1" data-action="set-passage-rate" data-rate="1.0">1.0x</button>
+                    <button class="pill" id="prate-075" data-action="set-passage-rate" data-rate="0.75">0.75x</button>
+                    <button class="btn btn-dark" id="play-passage-btn" data-action="toggle-passage-audio">▶ Text vorlesen</button>
+                </div>
+            </div>
+
+            <div class="word-popup" id="word-popup">
+                <div>
+                    <strong id="popup-word" style="font-size:15px;"></strong> — <span id="popup-trans"></span>
+                    <div id="popup-ex" style="font-size:12px; color:#cbd5e1; margin-top:2px;"></div>
+                </div>
+                <button class="btn btn-sm btn-primary" id="popup-speak-btn" data-action="speak-popup">🔊 Anhören</button>
+            </div>
+
+            <h3 style="font-size:18px; font-weight:800; margin-bottom:8px;" id="passage-title"></h3>
+            <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:10px;">Tipp: Tippe auf ein gelb markiertes Wort im Text für Übersetzung & Aussprache.</p>
+            <div class="passage-text" id="passage-body"></div>
+
+            <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+                <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">Verständnis-Frage</div>
+                <p style="font-weight:700; margin-bottom:10px;" id="comp-q"></p>
+                <div class="quiz-options" id="comp-opts"></div>
+                <div id="comp-fb" style="font-weight:700; font-size:13.5px;"></div>
+            </div>
+        </section>
+
+        <!-- STEP 4: SCHREIBEN -->
+        <section id="step-view-4" class="card hidden">
+            <div class="writing-grid">
+                <div>
+                    <div class="toolbar">
+                        <div class="pill-group">
+                            <button class="btn btn-primary" id="wmode-kommentar" data-action="set-writing-mode" data-wmode="kommentar">Kommentar</button>
+                            <button class="btn" id="wmode-email" data-action="set-writing-mode" data-wmode="email">E-Mail</button>
+                        </div>
+                        <button class="btn btn-sm" data-action="copy-writing">📋 Kopieren</button>
+                    </div>
+
+                    <div style="background:var(--primary-soft); border:1px solid #c7d2fe; padding:12px; border-radius:10px; margin-bottom:12px; font-size:13px;">
+                        <strong>Aufgabe:</strong> <span id="writing-prompt"></span>
+                    </div>
+
+                    <div style="margin-bottom:10px;">
+                        <div style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px;">Redemittel & Sätze (Tippen zum Einfügen):</div>
+                        <div class="pill-group" id="redemittel-chips"></div>
+                    </div>
+
+                    <textarea class="notebook" id="writing-box" placeholder="Schreibe hier deinen deutschen Text. Benutze möglichst viele Wörter aus der Checkliste..."></textarea>
+                    <div style="display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-muted); margin-top:6px;">
+                        <span id="word-count-stat">0 Wörter geschrieben</span>
+                        <span id="copy-toast" style="color:var(--success); font-weight:700;"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <strong style="font-size:14px;">Wortschatz-Checkliste</strong>
+                        <span class="badge badge-green" id="used-words-badge">0 / 70</span>
+                    </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Benutzte Wörter wandern automatisch nach oben:</p>
+                    <div class="checklist-scroll" id="writing-checklist"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 5: PRÄSENTATION -->
+        <section id="step-view-5" class="card hidden">
+            <div class="toolbar" style="background:var(--surface-alt); padding:14px; border-radius:12px;">
+                <div>
+                    <strong style="font-size:16px;">Mündliche Präsentation (3 Minuten)</strong>
+                    <p style="font-size:12.5px; color:var(--text-muted);">Strukturiere deinen Vortrag in Einleitung, Hauptteil und Schluss und sprich laut.</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <div class="timer-display" id="pres-timer">03:00</div>
+                    <button class="btn btn-primary" id="timer-toggle-btn" data-action="toggle-timer">▶ Start</button>
+                    <button class="btn" data-action="reset-timer">↺ Reset</button>
+                </div>
+            </div>
+
+            <div class="pres-section">
+                <strong>1. Einleitung (Thema vorstellen — ca. 45 Sek.)</strong>
+                <textarea id="pres-intro" placeholder="Heute möchte ich über das Thema ... sprechen."></textarea>
+            </div>
+            <div class="pres-section">
+                <strong>2. Hauptteil (Eigene Erfahrungen & Argumente — ca. 90 Sek.)</strong>
+                <textarea id="pres-body" placeholder="In meinem Alltag spielt das eine wichtige Rolle, weil ..."></textarea>
+            </div>
+            <div class="pres-section">
+                <strong>3. Schluss (Fazit & Dank — ca. 45 Sek.)</strong>
+                <textarea id="pres-end" placeholder="Zusammenfassend kann man sagen, dass ... Vielen Dank für Ihre Aufmerksamkeit!"></textarea>
+            </div>
+            <button class="btn btn-dark" data-action="speak-pres">🔊 Gesamte Präsentation anhören</button>
+        </section>
+    </main>
+</div>
+
+<!-- Fixed Mobile Bottom Navigation Bar (< 768px) -->
+<nav class="bottom-nav" aria-label="Hauptnavigation">
+    <button class="bottom-nav-btn active" id="bnav-1" data-action="set-step" data-step="1">
+        <span class="b-dot" id="bdot-1"></span>
+        <span class="b-ico">📖</span>
+        <span>Wörter</span>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-2" data-action="set-step" data-step="2">
+        <span class="b-dot" id="bdot-2"></span>
+        <span class="b-ico">💬</span>
+        <span>Sätze</span>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-3" data-action="set-step" data-step="3">
+        <span class="b-dot" id="bdot-3"></span>
+        <span class="b-ico">🎧</span>
+        <span>Lesen/Hören</span>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-4" data-action="set-step" data-step="4">
+        <span class="b-dot" id="bdot-4"></span>
+        <span class="b-ico">✍️</span>
+        <span>Schreiben</span>
+    </button>
+    <button class="bottom-nav-btn" id="bnav-5" data-action="set-step" data-step="5">
+        <span class="b-dot" id="bdot-5"></span>
+        <span class="b-ico">🎤</span>
+        <span>Sprechen</span>
+    </button>
+</nav>
+
+<!-- Modal: All 160+ Everyday Sentences -->
+<div class="modal-backdrop" id="sentences-modal">
+    <div class="modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; gap:8px;">
+            <div>
+                <h3 style="font-size:17px; font-weight:800;">💬 Top 160+ Alltags-Sätze</h3>
+                <p style="font-size:12px; color:var(--text-muted);">Anhören, merken oder direkt ins Schreiben einfügen.</p>
+            </div>
+            <button class="btn btn-sm" data-action="close-sentences-modal">✕ Schließen</button>
+        </div>
+        <div style="margin-top:10px;">
+            <input type="text" id="modal-sent-search" placeholder="Satz auf Deutsch oder Englisch suchen..." style="width:100%; min-height:44px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+        </div>
+        <div class="modal-body" id="modal-sent-list"></div>
+    </div>
+</div>
+
+<!-- Modal: Custom Theme -->
+<div class="modal-backdrop" id="custom-modal">
+    <div class="modal-card" style="max-width:560px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+            <h3 style="font-size:17px; font-weight:800;">✨ Neues Thema hinzufügen</h3>
+            <button class="btn btn-sm" data-action="close-custom">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+            <input type="text" id="cust-title" placeholder="Thementitel (z.B. Reisen & Urlaub)" style="min-height:44px; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+            <input type="text" id="cust-sub" placeholder="Untertitel (z.B. Hotel, Bahnhof, Flughafen)" style="min-height:44px; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+            <textarea id="cust-words" rows="5" placeholder="Wörter (ein Wort pro Zeile: Deutsch | Englisch | Beispielsatz)&#10;der Bahnhof | train station | Der Zug fährt vom Bahnhof ab." style="padding:10px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:16px;"></textarea>
+            <textarea id="cust-text" rows="3" placeholder="Lesetext zum Thema (optional)..." style="padding:10px; border:1px solid var(--border); border-radius:10px; font-family:inherit; font-size:16px;"></textarea>
+            <button class="btn btn-primary" data-action="save-custom">Thema speichern</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. SAFE OFFLINE STORAGE HELPER (Prevents iOS file:// SecurityError crashes)
+// ============================================================================
+const memoryStore = {};
+function safeGetItem(key, fallback) {
+    try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            const val = window.localStorage.getItem(key);
+            if (val !== null) return val;
+        }
+    } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+}
+
+function safeSetItem(key, value) {
+    memoryStore[key] = value;
+    try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, value);
+        }
+    } catch (e) {}
+}
+
+let toastTimer = null;
+function showToast(msg, duration = 3500) {
+    const el = document.getElementById('app-toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = 'block';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, duration);
+}
+
+// ============================================================================
+// 2. CORE DATA ENGINE: 16 THEMES, 1,100+ ESSENTIAL WORDS & 160+ SENTENCES
+// ============================================================================
+const THEME_SEEDS = [
+    {
+        id: 'alltag', icon: '⏰', title: '1. Begrüßung, Zeit & Alltag', level: 'A1–A2 Alltag',
+        subtitle: 'Greetings, days, time expressions & daily routine',
+        core: [
+            ['der Morgen', 'morning', 'Nomen', 'Guten Morgen, wie hast du geschlafen?', 'Good morning, how did you sleep?'],
+            ['der Tag', 'day', 'Nomen', 'Ich wünsche dir einen schönen Tag!', 'I wish you a nice day!'],
+            ['der Abend', 'evening', 'Nomen', 'Am Abend kochen wir zusammen.', 'In the evening we cook together.'],
+            ['die Nacht', 'night', 'Nomen', 'Gute Nacht und schlaf gut!', 'Good night and sleep well!'],
+            ['die Woche', 'week', 'Nomen', 'Nächste Woche habe ich Urlaub.', 'Next week I have vacation.'],
+            ['das Wochenende', 'weekend', 'Nomen', 'Am Wochenende treffen wir Freunde.', 'On the weekend we meet friends.'],
+            ['der Monat', 'month', 'Nomen', 'Dieser Monat hat dreißig Tage.', 'This month has thirty days.'],
+            ['das Jahr', 'year', 'Nomen', 'Ein neues Jahr beginnt im Januar.', 'A new year begins in January.'],
+            ['die Stunde', 'hour', 'Nomen', 'Der Kurs dauert zwei Stunden.', 'The course lasts two hours.'],
+            ['die Minute', 'minute', 'Nomen', 'Warte bitte fünf Minuten auf mich.', 'Please wait five minutes for me.'],
+            ['die Uhrzeit', 'time of day', 'Nomen', 'Entschuldigung, wie spät ist es?', 'Excuse me, what time is it?'],
+            ['der Termin', 'appointment', 'Nomen', 'Ich habe um zehn Uhr einen Termin.', 'I have an appointment at ten o’clock.'],
+            ['der Alltag', 'everyday life', 'Nomen', 'Mein Alltag beginnt um sieben Uhr.', 'My everyday life starts at seven o’clock.'],
+            ['die Pause', 'break', 'Nomen', 'Wir machen jetzt zehn Minuten Pause.', 'We are taking a ten-minute break now.'],
+            ['aufstehen', 'to get up', 'Verb', 'Ich stehe jeden Tag früh auf.', 'I get up early every day.'],
+            ['frühstücken', 'to have breakfast', 'Verb', 'Morgens frühstücke ich Brot mit Käse.', 'In the morning I eat bread with cheese for breakfast.'],
+            ['anfangen', 'to start / begin', 'Verb', 'Wann fängt der Unterricht an?', 'When does class start?'],
+            ['aufhören', 'to stop / end', 'Verb', 'Der Regen hört endlich auf.', 'The rain is finally stopping.'],
+            ['warten', 'to wait', 'Verb', 'Ich warte an der Haltestelle.', 'I am waiting at the stop.'],
+            ['sich beeilen', 'to hurry', 'Verb', 'Wir müssen uns beeilen, sonst kommen wir zu spät.', 'We must hurry, otherwise we will be late.'],
+            ['heute', 'today', 'Adverb', 'Heute scheint die Sonne.', 'Today the sun is shining.'],
+            ['morgen', 'tomorrow', 'Adverb', 'Morgen fahren wir nach Berlin.', 'Tomorrow we are going to Berlin.'],
+            ['gestern', 'yesterday', 'Adverb', 'Gestern war ich im Kino.', 'Yesterday I was at the cinema.'],
+            ['immer', 'always', 'Adverb', 'Sie ist immer pünktlich.', 'She is always punctual.'],
+            ['manchmal', 'sometimes', 'Adverb', 'Manchmal trinke ich abends Tee.', 'Sometimes I drink tea in the evening.'],
+            ['pünktlich', 'punctual / on time', 'Adjektiv', 'Der Zug kommt heute pünktlich an.', 'The train arrives on time today.'],
+            ['fertig', 'ready / finished', 'Adjektiv', 'Bist du schon fertig?', 'Are you ready yet?']
+        ],
+        sentences: [
+            { de: 'Wie läuft es bei dir so?', en: 'How are things going with you?', sit: 'Fragen stellen', miss: 'läuft' },
+            { de: 'Ich habe heute leider keine Zeit.', en: 'Unfortunately, I have no time today.', sit: 'Antworten', miss: 'leider' },
+            { de: 'Können wir das auf morgen verschieben?', en: 'Can we postpone that until tomorrow?', sit: 'Fragen stellen', miss: 'verschieben' },
+            { de: 'Es tut mir leid, ich habe mich verspätet.', en: 'I am sorry, I am running late.', sit: 'Alltag', miss: 'verspätet' },
+            { de: 'Mein Wecker hat heute nicht geklingelt.', en: 'My alarm clock did not ring today.', sit: 'Alltag', miss: 'geklingelt' },
+            { de: 'Wann fängt der Unterricht morgen an?', en: 'When does class start tomorrow?', sit: 'Fragen stellen', miss: 'Unterricht' },
+            { de: 'Alles in Ordnung, mach dir keinen Stress!', en: 'Everything is fine, don’t stress!', sit: 'Antworten', miss: 'Ordnung' },
+            { de: 'Ich wünsche dir einen schönen Feierabend!', en: 'Have a nice evening after work!', sit: 'Antworten', miss: 'Feierabend' },
+            { de: 'Am Wochenende möchte ich mich einfach ausruhen.', en: 'On the weekend I just want to rest.', sit: 'Meinung', miss: 'ausruhen' },
+            { de: 'Pünktlichkeit ist im Alltag sehr wichtig.', en: 'Punctuality is very important in everyday life.', sit: 'Meinung', miss: 'Pünktlichkeit' }
+        ],
+        passage: {
+            title: 'Ein typischer Tag in Deutschland',
+            paragraphs: [
+                'Der Alltag vieler Menschen beginnt schon früh am Morgen. Um sieben Uhr klingelt der Wecker, und nach dem Aufstehen frühstücken die meisten gemütlich Kaffee und Brötchen.',
+                'Danach fahren sie zur Arbeit oder in den Unterricht. In Deutschland legt man großen Wert darauf, immer pünktlich zu einem Termin zu erscheinen. Am Abend machen viele eine lange Pause vom Stress und genießen ihren Feierabend.'
+            ],
+            q: 'Was ist laut dem Text bei Terminen in Deutschland besonders wichtig?',
+            opts: ['Immer pünktlich zu sein', 'Nie zu frühstücken', 'Nachts zu arbeiten', 'Keinen Kaffee zu trinken'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Schreibe einen kurzen Kommentar darüber, wie dein typischer Alltag aussieht und wann du am liebsten Pause machst.',
+            email: 'Schreibe eine E-Mail an einen Freund und verschiebe euren Termin auf nächste Woche.',
+            redemittel: ['Mein Alltag beginnt um...', 'Am Morgen...', 'Am Wochenende...', 'Leider habe ich heute keine Zeit, weil...']
+        },
+        pres: {
+            intro: 'Heute möchte ich über meinen Alltag und meine Tagesstruktur sprechen.',
+            body: 'Morgens stehe ich früh auf, frühstücke und gehe danach zum Unterricht. Am Nachmittag lerne ich Deutsch.',
+            end: 'Zusammenfassend hilft mir ein guter Plan im Alltag. Vielen Dank!'
+        }
+    },
+    {
+        id: 'familie', icon: '👨‍👩‍👧‍👦', title: '2. Familie, Freunde & Menschen', level: 'A1–A2 Alltag',
+        subtitle: 'Family members, relationships, invitations & character traits',
+        core: [
+            ['die Familie', 'family', 'Nomen', 'Meine Familie wohnt in einer kleinen Stadt.', 'My family lives in a small town.'],
+            ['die Eltern', 'parents', 'Nomen', 'Meine Eltern besuchen mich am Sonntag.', 'My parents are visiting me on Sunday.'],
+            ['die Mutter', 'mother', 'Nomen', 'Meine Mutter kocht sehr gerne.', 'My mother loves to cook.'],
+            ['der Vater', 'father', 'Nomen', 'Mein Vater arbeitet als Ingenieur.', 'My father works as an engineer.'],
+            ['die Geschwister', 'siblings', 'Nomen', 'Ich habe zwei Geschwister: einen Bruder und eine Schwester.', 'I have two siblings: a brother and a sister.'],
+            ['der Bruder', 'brother', 'Nomen', 'Mein Bruder spielt gerne Fußball.', 'My brother likes playing soccer.'],
+            ['die Schwester', 'sister', 'Nomen', 'Meine Schwester studiert Medizin.', 'My sister studies medicine.'],
+            ['die Großeltern', 'grandparents', 'Nomen', 'Die Großeltern erzählen oft Geschichten.', 'The grandparents often tell stories.'],
+            ['der Freund', 'friend (male)', 'Nomen', 'Er ist mein bester Freund seit der Schulzeit.', 'He has been my best friend since school.'],
+            ['die Freundin', 'friend (female)', 'Nomen', 'Ich treffe meine Freundin im Café.', 'I am meeting my friend at the café.'],
+            ['der Nachbar', 'neighbor', 'Nomen', 'Unser Nachbar ist sehr hilfsbereit.', 'Our neighbor is very helpful.'],
+            ['die Einladung', 'invitation', 'Nomen', 'Vielen Dank für die herzliche Einladung!', 'Thank you very much for the warm invitation!'],
+            ['der Geburtstag', 'birthday', 'Nomen', 'Wir feiern heute seinen Geburtstag.', 'We are celebrating his birthday today.'],
+            ['das Geschenk', 'gift / present', 'Nomen', 'Ich habe ein schönes Geschenk gekauft.', 'I bought a nice gift.'],
+            ['kennenlernen', 'to get to know / meet', 'Verb', 'Ich habe im Kurs viele nette Leute kennengelernt.', 'I met many nice people in the course.'],
+            ['einladen', 'to invite', 'Verb', 'Darf ich dich zum Essen einladen?', 'May I invite you to dinner?'],
+            ['helfen', 'to help', 'Verb', 'Gute Freunde helfen einander immer.', 'Good friends always help each other.'],
+            ['sich verstehen', 'to get along', 'Verb', 'Wir verstehen uns wirklich sehr gut.', 'We get along really well.'],
+            ['freundlich', 'friendly', 'Adjektiv', 'Alle Menschen hier sind sehr freundlich.', 'All people here are very friendly.'],
+            ['ehrlich', 'honest', 'Adjektiv', 'Eine ehrliche Meinung ist mir wichtig.', 'An honest opinion is important to me.'],
+            ['hilfsbereit', 'helpful', 'Adjektiv', 'Danke, dass du so hilfsbereit bist!', 'Thank you for being so helpful!'],
+            ['geduldig', 'patient', 'Adjektiv', 'Unsere Lehrerin ist immer geduldig.', 'Our teacher is always patient.']
+        ],
+        sentences: [
+            { de: 'Hast du Geschwister oder bist du Einzelkind?', en: 'Do you have siblings or are you an only child?', sit: 'Fragen stellen', miss: 'Geschwister' },
+            { de: 'Wir verstehen uns wirklich ausgezeichnet.', en: 'We get along really wonderfully.', sit: 'Antworten', miss: 'verstehen' },
+            { de: 'Herzlichen Glückwunsch zum Geburtstag!', en: 'Happy birthday!', sit: 'Antworten', miss: 'Glückwunsch' },
+            { de: 'Ich möchte dich herzlich zu meiner Party einladen.', en: 'I would like to warmly invite you to my party.', sit: 'Alltag', miss: 'einladen' },
+            { de: 'Kannst du mir bitte kurz beim Umzug helfen?', en: 'Can you please briefly help me with the move?', sit: 'Fragen stellen', miss: 'helfen' },
+            { de: 'Entschuldigung, das war ein Missverständnis.', en: 'Sorry, that was a misunderstanding.', sit: 'Alltag', miss: 'Entschuldigung' },
+            { de: 'Grüß bitte deine Eltern ganz herzlich von mir!', en: 'Please give my warm regards to your parents!', sit: 'Antworten', miss: 'Eltern' },
+            { de: 'Wir haben uns im Sprachkurs kennengelernt.', en: 'We met each other in the language course.', sit: 'Antworten', miss: 'kennengelernt' },
+            { de: 'Ehrlichkeit und Vertrauen sind mir am wichtigsten.', en: 'Honesty and trust are most important to me.', sit: 'Meinung', miss: 'Vertrauen' },
+            { de: 'Gute Freunde sind immer füreinander da.', en: 'Good friends are always there for each other.', sit: 'Meinung', miss: 'Freunde' }
+        ],
+        passage: {
+            title: 'Freundschaft im neuen Land',
+            paragraphs: [
+                'Wenn man in eine neue Stadt zieht, ist es besonders wichtig, schnell neue Menschen kennenzulernen. Im Sprachkurs oder beim Sport findet man oft gute Freunde, mit denen man sich regelmäßig trifft.',
+                'Eine kleine Einladung zum Kaffee oder ein nettes Gespräch mit dem Nachbarn hilft dabei, sich sofort wie zu Hause zu fühlen.'
+            ],
+            q: 'Wo lernt man laut dem Text leicht neue Freunde kennen?',
+            opts: ['Im Sprachkurs oder beim Sport', 'Nur im Supermarkt', 'Im Krankenhaus', 'Am Flughafen'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Was macht für dich eine gute Freundschaft aus? Schreibe deine Meinung.',
+            email: 'Schreibe eine E-Mail an einen Freund und lade ihn zu deinem Geburtstag ein.',
+            redemittel: ['Für mich ist ein guter Freund...', 'Ich möchte dich herzlich einladen...', 'Wir haben uns ... kennengelernt.']
+        },
+        pres: {
+            intro: 'Heute spreche ich über das Thema Familie und Freundschaft.',
+            body: 'Meine Familie und meine Freunde unterstützen mich immer, wenn ich Hilfe brauche.',
+            end: 'Ohne gute Freunde wäre das Leben halb so schön. Vielen Dank!'
+        }
+    },
+    {
+        id: 'essen', icon: '🍽️', title: '3. Essen, Trinken & Restaurant', level: 'A1–B1 Alltag',
+        subtitle: 'Groceries, ordering at restaurants, dishes & dietary needs',
+        core: [
+            ['das Frühstück', 'breakfast', 'Nomen', 'Das Frühstück im Hotel war lecker.', 'The breakfast at the hotel was delicious.'],
+            ['das Mittagessen', 'lunch', 'Nomen', 'Was gibt es heute zum Mittagessen?', 'What is there for lunch today?'],
+            ['das Abendessen', 'dinner', 'Nomen', 'Wir kochen ein warmes Abendessen.', 'We are cooking a warm dinner.'],
+            ['die Speisekarte', 'menu', 'Nomen', 'Können Sie mir bitte die Speisekarte bringen?', 'Can you please bring me the menu?'],
+            ['die Rechnung', 'bill / check', 'Nomen', 'Herr Ober, die Rechnung bitte!', 'Waiter, the bill please!'],
+            ['das Trinkgeld', 'tip', 'Nomen', 'In Deutschland gibt man oft zehn Prozent Trinkgeld.', 'In Germany people often give ten percent tip.'],
+            ['das Brot', 'bread', 'Nomen', 'Deutsches Brot schmeckt frisch am besten.', 'German bread tastes best fresh.'],
+            ['der Käse', 'cheese', 'Nomen', 'Ich esse gerne Brot mit Käse.', 'I like eating bread with cheese.'],
+            ['das Gemüse', 'vegetables', 'Nomen', 'Frisches Gemüse ist sehr gesund.', 'Fresh vegetables are very healthy.'],
+            ['das Obst', 'fruit', 'Nomen', 'Äpfel und Bananen sind mein Lieblingsobst.', 'Apples and bananas are my favorite fruit.'],
+            ['das Fleisch', 'meat', 'Nomen', 'Ich esse nur zweimal pro Woche Fleisch.', 'I only eat meat twice a week.'],
+            ['der Fisch', 'fish', 'Nomen', 'Am Meer gibt es immer frischen Fisch.', 'By the sea there is always fresh fish.'],
+            ['das Wasser', 'water', 'Nomen', 'Ich trinke jeden Tag zwei Liter Wasser.', 'I drink two liters of water every day.'],
+            ['der Kaffee', 'coffee', 'Nomen', 'Morgens brauche ich eine Tasse Kaffee.', 'In the morning I need a cup of coffee.'],
+            ['bestellen', 'to order', 'Verb', 'Haben Sie schon bestellt?', 'Have you ordered already?'],
+            ['schmecken', 'to taste', 'Verb', 'Die Suppe schmeckt ausgezeichnet!', 'The soup tastes excellent!'],
+            ['kochen', 'to cook', 'Verb', 'Am Sonntag koche ich für meine Gäste.', 'On Sunday I cook for my guests.'],
+            ['bezahlen', 'to pay', 'Verb', 'Kann ich hier mit Karte bezahlen?', 'Can I pay by card here?'],
+            ['empfehlen', 'to recommend', 'Verb', 'Welches Gericht können Sie empfehlen?', 'Which dish can you recommend?'],
+            ['lecker', 'delicious', 'Adjektiv', 'Der Kuchen ist unglaublich lecker.', 'The cake is unbelievably delicious.'],
+            ['gesund', 'healthy', 'Adjektiv', 'Eine gesunde Ernährung gibt viel Energie.', 'A healthy diet gives lots of energy.'],
+            ['vegetarisch', 'vegetarian', 'Adjektiv', 'Haben Sie auch vegetarische Gerichte?', 'Do you also have vegetarian dishes?']
+        ],
+        sentences: [
+            { de: 'Ich hätte gern die Speisekarte, bitte.', en: 'I would like the menu, please.', sit: 'Fragen stellen', miss: 'Speisekarte' },
+            { de: 'Was können Sie uns heute empfehlen?', en: 'What can you recommend to us today?', sit: 'Fragen stellen', miss: 'empfehlen' },
+            { de: 'Ich bin allergisch gegen Nüsse und Milch.', en: 'I am allergic to nuts and milk.', sit: 'Alltag', miss: 'allergisch' },
+            { de: 'Gibt es hier auch vegetarische Gerichte?', en: 'Are there vegetarian dishes here too?', sit: 'Fragen stellen', miss: 'vegetarische' },
+            { de: 'Das Essen hat ausgezeichnet geschmeckt!', en: 'The food tasted excellent!', sit: 'Antworten', miss: 'geschmeckt' },
+            { de: 'Wir möchten bitte getrennt bezahlen.', en: 'We would like to pay separately, please.', sit: 'Alltag', miss: 'getrennt' },
+            { de: 'Stimmt so, der Rest ist Trinkgeld!', en: 'Keep the change, the rest is a tip!', sit: 'Antworten', miss: 'Trinkgeld' },
+            { de: 'Ich möchte einen Tisch für vier Personen reservieren.', en: 'I would like to reserve a table for four people.', sit: 'Alltag', miss: 'reservieren' },
+            { de: 'Guten Appetit und lass es dir schmecken!', en: 'Enjoy your meal!', sit: 'Antworten', miss: 'Appetit' },
+            { de: 'Selbst zu kochen ist meistens gesünder und günstiger.', en: 'Cooking yourself is usually healthier and cheaper.', sit: 'Meinung', miss: 'gesünder' }
+        ],
+        passage: {
+            title: 'Im Restaurant bestellen',
+            paragraphs: [
+                'Wenn man in Deutschland in ein Restaurant geht, schaut man zuerst auf die Speisekarte. Viele Restaurants bieten heute neben Fleisch und Fisch auch leckere vegetarische Gerichte mit frischem Gemüse an.',
+                'Am Ende fragt der Kellner oft: „Möchten Sie zusammen oder getrennt bezahlen?“ Wenn das Essen gut geschmeckt hat, gibt man gerne ein kleines Trinkgeld.'
+            ],
+            q: 'Was fragt der Kellner oft beim Bezahlen?',
+            opts: ['Zusammen oder getrennt bezahlen?', 'Wie alt sind Sie?', 'Wann fährt Ihr Zug?', 'Haben Sie ein Auto?'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Kochst du lieber selbst zu Hause oder gehst du lieber ins Restaurant? Begründe deine Meinung.',
+            email: 'Reserviere per E-Mail einen Tisch für vier Personen in einem Restaurant.',
+            redemittel: ['Ich koche lieber selbst, weil...', 'Besonders gesund finde ich...', 'Ich möchte einen Tisch für ... reservieren.']
+        },
+        pres: {
+            intro: 'Heute geht es in meiner Präsentation um gesunde Ernährung und Essen.',
+            body: 'Frisches Obst und Gemüse sind wichtig für unsere Gesundheit. Außerdem macht gemeinsames Kochen Spaß.',
+            end: 'Essen verbindet Menschen auf der ganzen Welt. Vielen Dank!'
+        }
+    },
+    {
+        id: 'einkaufen', icon: '🛍️', title: '4. Einkaufen, Kleidung & Geschäfte', level: 'A1–B1 Alltag',
+        subtitle: 'Shopping, clothing sizes, prices, discounts & receipts',
+        core: [
+            ['der Supermarkt', 'supermarket', 'Nomen', 'Ich kaufe im Supermarkt Obst und Brot.', 'I buy fruit and bread at the supermarket.'],
+            ['das Geschäft', 'shop / store', 'Nomen', 'Die Geschäfte schließen um zwanzig Uhr.', 'The stores close at eight p.m.'],
+            ['der Preis', 'price', 'Nomen', 'Der Preis für diese Jacke ist sehr fair.', 'The price for this jacket is very fair.'],
+            ['das Angebot', 'special offer', 'Nomen', 'Heute sind Äpfel im Angebot.', 'Today apples are on special offer.'],
+            ['die Kasse', 'checkout / register', 'Nomen', 'An der Kasse steht eine lange Schlange.', 'There is a long line at the checkout.'],
+            ['der Kassenbon', 'receipt', 'Nomen', 'Bewahren Sie den Kassenbon gut auf.', 'Keep the receipt safe.'],
+            ['die Kleidung', 'clothing', 'Nomen', 'Im Winter brauchen wir warme Kleidung.', 'In winter we need warm clothing.'],
+            ['die Jacke', 'jacket', 'Nomen', 'Diese blaue Jacke gefällt mir gut.', 'I like this blue jacket a lot.'],
+            ['die Hose', 'pants / trousers', 'Nomen', 'Die Hose passt mir leider nicht.', 'Unfortunately, the pants do not fit me.'],
+            ['das Hemd', 'shirt', 'Nomen', 'Für das Büro zieht er ein weißes Hemd an.', 'For the office he puts on a white shirt.'],
+            ['die Schuhe', 'shoes', 'Nomen', 'Bequeme Schuhe sind beim Wandern wichtig.', 'Comfortable shoes are important when hiking.'],
+            ['die Größe', 'size', 'Nomen', 'Welche Größe tragen Sie?', 'What size do you wear?'],
+            ['die Farbe', 'color', 'Nomen', 'Grün ist meine Lieblingsfarbe.', 'Green is my favorite color.'],
+            ['die Umkleidekabine', 'fitting room', 'Nomen', 'Die Umkleidekabine ist ganz hinten links.', 'The fitting room is all the way in the back on the left.'],
+            ['einkaufen', 'to shop', 'Verb', 'Samstags gehen wir auf dem Markt einkaufen.', 'On Saturdays we go shopping at the market.'],
+            ['anprobieren', 'to try on', 'Verb', 'Darf ich den Mantel kurz anprobieren?', 'May I briefly try on the coat?'],
+            ['passen', 'to fit', 'Verb', 'Der Pullover passt wie angegossen!', 'The sweater fits like a glove!'],
+            ['umtauschen', 'to exchange', 'Verb', 'Kann ich das Geschenk umtauschen?', 'Can I exchange the gift?'],
+            ['kosten', 'to cost', 'Verb', 'Wie viel kostet dieses Buch?', 'How much does this book cost?'],
+            ['günstig', 'affordable / good value', 'Adjektiv', 'Das Angebot ist wirklich günstig.', 'The offer is really affordable.'],
+            ['teuer', 'expensive', 'Adjektiv', 'Gute Qualität ist manchmal teuer.', 'Good quality is sometimes expensive.'],
+            ['bequem', 'comfortable', 'Adjektiv', 'Die neuen Schuhe sind super bequem.', 'The new shoes are super comfortable.']
+        ],
+        sentences: [
+            { de: 'Ich schaue mich nur ein bisschen um, danke.', en: 'I am just looking around a bit, thanks.', sit: 'Antworten', miss: 'schaue' },
+            { de: 'Kann ich diese Jacke mal anprobieren?', en: 'Can I try on this jacket?', sit: 'Fragen stellen', miss: 'anprobieren' },
+            { de: 'Wo finde ich hier bitte die Umkleidekabinen?', en: 'Where can I find the fitting rooms here, please?', sit: 'Fragen stellen', miss: 'Umkleidekabinen' },
+            { de: 'Haben Sie diesen Pullover auch eine Nummer größer?', en: 'Do you also have this sweater one size larger?', sit: 'Fragen stellen', miss: 'Nummer' },
+            { de: 'Die Farbe steht dir wirklich ausgezeichnet!', en: 'The color really suits you excellently!', sit: 'Antworten', miss: 'steht' },
+            { de: 'Kann ich die Hose mit dem Kassenbon umtauschen?', en: 'Can I exchange the pants with the receipt?', sit: 'Alltag', miss: 'umtauschen' },
+            { de: 'Brauchen Sie eine Tüte oder den Kassenbon?', en: 'Do you need a bag or the receipt?', sit: 'Fragen stellen', miss: 'Kassenbon' },
+            { de: 'Die Schuhe sind leider etwas zu eng.', en: 'Unfortunately, the shoes are a bit too tight.', sit: 'Antworten', miss: 'eng' },
+            { de: 'Heute sind frisches Obst und Gemüse im Angebot.', en: 'Today fresh fruit and vegetables are on special offer.', sit: 'Alltag', miss: 'Angebot' },
+            { de: 'Gute Qualität ist mir wichtiger als ein billiger Preis.', en: 'Good quality is more important to me than a cheap price.', sit: 'Meinung', miss: 'Qualität' }
+        ],
+        passage: {
+            title: 'Online-Shopping oder Stadtbummel?',
+            paragraphs: [
+                'Viele Menschen bestellen ihre Kleidung heute bequem im Internet. Der Vorteil ist, dass man rund um die Uhr einkaufen und Preise leicht vergleichen kann.',
+                'Im Geschäft vor Ort kann man jedoch die Jacke oder Schuhe sofort anprobieren und prüfen, ob die Größe passt. Außerdem spart man sich das Zurückschicken, wenn man den Kassenbon hat.'
+            ],
+            q: 'Welchen Vorteil hat das Einkaufen im Geschäft vor Ort?',
+            opts: ['Man kann Kleidung sofort anprobieren', 'Es ist nachts um 3 Uhr geöffnet', 'Man braucht nie Geld', 'Es gibt keine Kassen'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Kaufst du lieber im Internet oder in Geschäften ein? Schreibe Vor- und Nachteile.',
+            email: 'Schreibe dem Kundenservice eine E-Mail, weil du eine Hose umtauschen möchtest.',
+            redemittel: ['Einerseits ist Online-Shopping bequem, andererseits...', 'Im Geschäft kann man...', 'Leider passt die Größe nicht.']
+        },
+        pres: {
+            intro: 'Heute spreche ich über unser Einkaufsverhalten im Alltag.',
+            body: 'Beim Einkaufen achte ich auf gute Qualität, faire Preise und bequeme Kleidung.',
+            end: 'Bewusstes Einkaufen spart Geld und schont die Umwelt. Danke!'
+        }
+    },
+    {
+        id: 'wohnen', icon: '🏠', title: '5. Wohnen, Haus & Möbel', level: 'A1–B1 Alltag',
+        subtitle: 'Apartments, rent, utilities, furniture & moving',
+        core: [
+            ['die Wohnung', 'apartment', 'Nomen', 'Unsere neue Wohnung hat drei Zimmer.', 'Our new apartment has three rooms.'],
+            ['das Haus', 'house', 'Nomen', 'Sie wohnen in einem Haus mit Garten.', 'They live in a house with a garden.'],
+            ['die Miete', 'rent', 'Nomen', 'Die Miete in großen Städten ist oft hoch.', 'Rent in big cities is often high.'],
+            ['die Nebenkosten', 'utility costs', 'Nomen', 'Strom und Heizung gehören zu den Nebenkosten.', 'Electricity and heating belong to the utility costs.'],
+            ['der Vermieter', 'landlord', 'Nomen', 'Der Vermieter hat den Vertrag unterschrieben.', 'The landlord signed the contract.'],
+            ['das Wohnzimmer', 'living room', 'Nomen', 'Im Wohnzimmer steht ein großes Sofa.', 'In the living room there is a big sofa.'],
+            ['das Schlafzimmer', 'bedroom', 'Nomen', 'Das Schlafzimmer ist ruhig und dunkel.', 'The bedroom is quiet and dark.'],
+            ['die Küche', 'kitchen', 'Nomen', 'In der Küche steht ein großer Esstisch.', 'In the kitchen there is a large dining table.'],
+            ['das Badezimmer', 'bathroom', 'Nomen', 'Das Badezimmer hat eine Dusche und ein Fenster.', 'The bathroom has a shower and a window.'],
+            ['der Balkon', 'balcony', 'Nomen', 'Im Sommer sitzen wir gerne auf dem Balkon.', 'In summer we like sitting on the balcony.'],
+            ['der Schlüssel', 'key', 'Nomen', 'Hast du den Hausschlüssel eingesteckt?', 'Did you put the house key in your pocket?'],
+            ['die Heizung', 'heating', 'Nomen', 'Im Winter drehen wir die Heizung auf.', 'In winter we turn on the heating.'],
+            ['der Aufzug', 'elevator', 'Nomen', 'Die Wohnung liegt im vierten Stock ohne Aufzug.', 'The apartment is on the fourth floor without an elevator.'],
+            ['die Nachbarschaft', 'neighborhood', 'Nomen', 'Die Nachbarschaft ist sehr kinderfreundlich.', 'The neighborhood is very child-friendly.'],
+            ['mieten', 'to rent', 'Verb', 'Wir möchten eine helle Wohnung mieten.', 'We would like to rent a bright apartment.'],
+            ['umziehen', 'to move (house)', 'Verb', 'Nächsten Monat ziehen wir nach Hamburg um.', 'Next month we are moving to Hamburg.'],
+            ['besichtigen', 'to view / inspect', 'Verb', 'Morgen besichtigen wir zwei Wohnungen.', 'Tomorrow we are viewing two apartments.'],
+            ['einrichten', 'to furnish', 'Verb', 'Wir richten das Zimmer modern ein.', 'We are furnishing the room in a modern way.'],
+            ['hell', 'bright', 'Adjektiv', 'Große Fenster machen die Küche schön hell.', 'Large windows make the kitchen nicely bright.'],
+            ['ruhig', 'quiet', 'Adjektiv', 'Die Straße hinter dem Haus ist sehr ruhig.', 'The street behind the house is very quiet.'],
+            ['zentral', 'central', 'Adjektiv', 'Die Wohnung liegt zentral in der Nähe vom Bahnhof.', 'The apartment is centrally located near the station.']
+        ],
+        sentences: [
+            { de: 'Wie hoch ist die Miete inklusive Nebenkosten?', en: 'How high is the rent including utility costs?', sit: 'Fragen stellen', miss: 'Nebenkosten' },
+            { de: 'Wann könnte ich die Wohnung besichtigen?', en: 'When could I view the apartment?', sit: 'Fragen stellen', miss: 'besichtigen' },
+            { de: 'Die Wohnung liegt sehr zentral und ist schön hell.', en: 'The apartment is very central and nicely bright.', sit: 'Antworten', miss: 'hell' },
+            { de: 'Im Haus gibt es leider keinen Aufzug.', en: 'Unfortunately, there is no elevator in the building.', sit: 'Antworten', miss: 'Aufzug' },
+            { de: 'Die Heizung funktioniert im Schlafzimmer nicht richtig.', en: 'The heating in the bedroom is not working properly.', sit: 'Alltag', miss: 'Heizung' },
+            { de: 'Ich habe meinen Hausschlüssel in der Wohnung vergessen.', en: 'I forgot my house key inside the apartment.', sit: 'Alltag', miss: 'Hausschlüssel' },
+            { de: 'Fühl dich bitte ganz wie zu Hause!', en: 'Please make yourself completely at home!', sit: 'Antworten', miss: 'Hause' },
+            { de: 'Nächsten Monat ziehen wir in eine größere Wohnung um.', en: 'Next month we are moving into a larger apartment.', sit: 'Alltag', miss: 'ziehen' },
+            { de: 'Eine ruhige Nachbarschaft erhöht die Lebensqualität.', en: 'A quiet neighborhood increases quality of life.', sit: 'Meinung', miss: 'Nachbarschaft' },
+            { de: 'Ich wohne lieber in der Stadt als auf dem Land.', en: 'I prefer living in the city rather than in the countryside.', sit: 'Meinung', miss: 'lieber' }
+        ],
+        passage: {
+            title: 'Wohnungssuche in der Großstadt',
+            paragraphs: [
+                'Eine bezahlbare Wohnung in der Stadt zu finden ist heute nicht einfach. Viele Menschen suchen eine helle Wohnung mit Balkon und guter Verkehrsanbindung.',
+                'Bei der Besichtigung sollte man nicht nur auf die Kaltmiete achten, sondern auch nach den Nebenkosten für Heizung und Strom fragen.'
+            ],
+            q: 'Worauf sollte man bei der Wohnungsbesichtigung besonders achten?',
+            opts: ['Auf die Miete inklusive Nebenkosten', 'Nur auf die Farbe der Tür', 'Ob der Vermieter ein Haustier hat', 'Wie alt der Nachbar ist'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Wohnst du lieber in der Stadt oder auf dem Land? Beschreibe deine Traumwohnung.',
+            email: 'Schreibe einem Vermieter und bitte um einen Termin zur Wohnungsbesichtigung.',
+            redemittel: ['Ich wohne lieber ... als ..., weil...', 'Meine Traumwohnung hat...', 'Wann könnte ich die Wohnung besichtigen?']
+        },
+        pres: {
+            intro: 'Heute spreche ich über das Thema Wohnen in der Stadt und auf dem Land.',
+            body: 'In der Stadt ist alles zentral, aber die Miete ist hoch. Auf dem Land ist es ruhig und grün.',
+            end: 'Am wichtigsten ist, dass man sich zu Hause wohlfühlt. Vielen Dank!'
+        }
+    },
+    {
+        id: 'arbeit', icon: '💼', title: '6. Arbeit, Beruf & Büro', level: 'A2–B1 Alltag',
+        subtitle: 'Professions, job applications, meetings & workplace',
+        core: [
+            ['der Beruf', 'profession / job', 'Nomen', 'Was sind Sie von Beruf?', 'What is your profession?'],
+            ['die Arbeit', 'work', 'Nomen', 'Die Arbeit im Team macht mir Spaß.', 'Working in a team is fun for me.'],
+            ['das Büro', 'office', 'Nomen', 'Ich arbeite dreimal pro Woche im Büro.', 'I work in the office three times a week.'],
+            ['die Firma', 'company', 'Nomen', 'Die Firma hat über zweihundert Mitarbeiter.', 'The company has over two hundred employees.'],
+            ['der Kollege', 'colleague', 'Nomen', 'Meine Kollegen sind sehr hilfsbereit.', 'My colleagues are very helpful.'],
+            ['der Chef', 'boss', 'Nomen', 'Unser Chef hört sich neue Ideen gerne an.', 'Our boss likes listening to new ideas.'],
+            ['die Bewerbung', 'job application', 'Nomen', 'Ich schreibe gerade eine Bewerbung.', 'I am currently writing a job application.'],
+            ['der Lebenslauf', 'CV / resume', 'Nomen', 'Ein guter Lebenslauf sollte übersichtlich sein.', 'A good CV should be clear and structured.'],
+            ['die Erfahrung', 'experience', 'Nomen', 'Sie hat viel Erfahrung im Kundenservice.', 'She has a lot of experience in customer service.'],
+            ['das Gehalt', 'salary', 'Nomen', 'Das Gehalt wird am Monatsende überwiesen.', 'The salary is transferred at the end of the month.'],
+            ['die Besprechung', 'meeting', 'Nomen', 'Um elf Uhr beginnt unsere Besprechung.', 'At eleven o’clock our meeting starts.'],
+            ['die Arbeitszeit', 'working hours', 'Nomen', 'Flexible Arbeitszeiten sind sehr praktisch.', 'Flexible working hours are very practical.'],
+            ['das Homeoffice', 'working from home', 'Nomen', 'Freitags arbeite ich im Homeoffice.', 'On Fridays I work from home.'],
+            ['der Urlaub', 'vacation / leave', 'Nomen', 'Im August nehme ich zwei Wochen Urlaub.', 'In August I am taking two weeks of vacation.'],
+            ['sich bewerben', 'to apply', 'Verb', 'Ich möchte mich um diese Stelle bewerben.', 'I would like to apply for this position.'],
+            ['verdienen', 'to earn', 'Verb', 'In diesem Beruf verdient man recht gut.', 'In this profession you earn quite well.'],
+            ['organisieren', 'to organize', 'Verb', 'Sie organisiert alle Termine im Büro.', 'She organizes all appointments in the office.'],
+            ['unterstützen', 'to support', 'Verb', 'Wir unterstützen uns gegenseitig bei Projekten.', 'We support each other on projects.'],
+            ['zuverlässig', 'reliable', 'Adjektiv', 'Ein zuverlässiger Mitarbeiter ist Gold wert.', 'A reliable employee is worth their weight in gold.'],
+            ['erfolgreich', 'successful', 'Adjektiv', 'Das Projekt war ein voller Erfolg.', 'The project was a complete success.']
+        ],
+        sentences: [
+            { de: 'Was sind Sie genau von Beruf?', en: 'What exactly is your profession?', sit: 'Fragen stellen', miss: 'Beruf' },
+            { de: 'Ich arbeite in Vollzeit bei einer internationalen Firma.', en: 'I work full-time at an international company.', sit: 'Antworten', miss: 'Vollzeit' },
+            { de: 'Ich möchte mich um die Stelle im Büro bewerben.', en: 'I would like to apply for the position in the office.', sit: 'Alltag', miss: 'bewerben' },
+            { de: 'Können wir die Besprechung auf zehn Uhr verschieben?', en: 'Can we move the meeting to ten o’clock?', sit: 'Fragen stellen', miss: 'Besprechung' },
+            { de: 'Ich bin heute im Homeoffice, aber telefonisch erreichbar.', en: 'I am working from home today, but reachable by phone.', sit: 'Alltag', miss: 'erreichbar' },
+            { de: 'Vielen Dank für Ihre schnelle Unterstützung!', en: 'Thank you very much for your quick support!', sit: 'Antworten', miss: 'Unterstützung' },
+            { de: 'Ich habe drei Jahre Erfahrung in diesem Bereich.', en: 'I have three years of experience in this field.', sit: 'Antworten', miss: 'Erfahrung' },
+            { de: 'Der Drucker im Büro ist leider schon wieder kaputt.', en: 'Unfortunately, the printer in the office is broken again.', sit: 'Alltag', miss: 'Drucker' },
+            { de: 'Flexible Arbeitszeiten sind für Familien ein großer Vorteil.', en: 'Flexible working hours are a big advantage for families.', sit: 'Meinung', miss: 'Arbeitszeiten' },
+            { de: 'Gute Teamarbeit ist wichtiger als alles allein zu machen.', en: 'Good teamwork is more important than doing everything alone.', sit: 'Meinung', miss: 'Teamarbeit' }
+        ],
+        passage: {
+            title: 'Homeoffice und moderne Arbeitswelt',
+            paragraphs: [
+                'Die Arbeitswelt hat sich stark verändert. Viele Firmen bieten ihren Mitarbeitern heute flexible Arbeitszeiten und die Möglichkeit, teilweise im Homeoffice zu arbeiten.',
+                'Dadurch spart man Zeit auf dem Arbeitsweg und kann Familie und Beruf besser verbinden. Trotzdem bleiben persönliche Besprechungen im Büro wichtig für den Teamgeist.'
+            ],
+            q: 'Welchen Vorteil hat das Homeoffice laut dem Text?',
+            opts: ['Man spart Zeit auf dem Arbeitsweg', 'Man bekommt doppeltes Gehalt', 'Man muss nie mehr arbeiten', 'Man braucht keinen Computer'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Findest du Homeoffice besser als die Arbeit im Büro? Schreibe deine Meinung.',
+            email: 'Schreibe eine E-Mail an deine Kollegen, weil du die Besprechung verschieben musst.',
+            redemittel: ['Ein großer Vorteil von Homeoffice ist...', 'Meiner Meinung nach...', 'Können wir die Besprechung auf ... verschieben?']
+        },
+        pres: {
+            intro: 'Heute spreche ich über meinen Traumberuf und moderne Arbeitszeiten.',
+            body: 'Mir sind nette Kollegen, Teamarbeit und flexible Arbeitszeiten besonders wichtig.',
+            end: 'Wenn die Arbeit Spaß macht, ist man auch erfolgreich. Vielen Dank!'
+        }
+    },
+    {
+        id: 'schule', icon: '🎓', title: '7. Schule, Studium & Lernen', level: 'A1–B1 Alltag',
+        subtitle: 'Language courses, exams, study habits & classroom phrases',
+        core: [
+            ['die Schule', 'school', 'Nomen', 'Die Kinder gehen gerne in die Schule.', 'The children like going to school.'],
+            ['die Universität', 'university', 'Nomen', 'An der Universität studieren tausende Menschen.', 'Thousands of people study at the university.'],
+            ['der Unterricht', 'class / lesson', 'Nomen', 'Der Deutschunterricht ist sehr abwechslungsreich.', 'The German class is very varied.'],
+            ['der Kurs', 'course', 'Nomen', 'Ich besuche einen B1-Intensivkurs.', 'I am attending a B1 intensive course.'],
+            ['die Prüfung', 'exam', 'Nomen', 'Nächsten Monat schreibe ich die Prüfung.', 'Next month I am taking the exam.'],
+            ['die Hausaufgaben', 'homework', 'Nomen', 'Ich mache meine Hausaufgaben am Nachmittag.', 'I do my homework in the afternoon.'],
+            ['das Wörterbuch', 'dictionary', 'Nomen', 'Im Wörterbuch schlage ich neue Wörter nach.', 'I look up new words in the dictionary.'],
+            ['der Fehler', 'mistake', 'Nomen', 'Aus Fehlern lernt man am besten!', 'You learn best from mistakes!'],
+            ['die Frage', 'question', 'Nomen', 'Darf ich bitte eine Frage stellen?', 'May I please ask a question?'],
+            ['die Antwort', 'answer', 'Nomen', 'Die Antwort steht im Text.', 'The answer is in the text.'],
+            ['das Beispiel', 'example', 'Nomen', 'Können Sie mir bitte ein Beispiel geben?', 'Can you please give me an example?'],
+            ['die Übung', 'exercise', 'Nomen', 'Diese Übung trainiert das Hörverstehen.', 'This exercise trains listening comprehension.'],
+            ['lernen', 'to learn / study', 'Verb', 'Ich lerne jeden Tag zwanzig neue Wörter.', 'I learn twenty new words every day.'],
+            ['verstehen', 'to understand', 'Verb', 'Wenn Sie langsam sprechen, verstehe ich alles.', 'When you speak slowly, I understand everything.'],
+            ['wiederholen', 'to repeat / review', 'Verb', 'Wiederholen hilft dem Gedächtnis enorm.', 'Reviewing helps memory enormously.'],
+            ['erklären', 'to explain', 'Verb', 'Der Lehrer erklärt die Grammatik sehr klar.', 'The teacher explains the grammar very clearly.'],
+            ['aussprechen', 'to pronounce', 'Verb', 'Wie spricht man dieses Wort aus?', 'How do you pronounce this word?'],
+            ['sich merken', 'to memorize', 'Verb', 'Durch Lesen, Hören und Schreiben merke ich mir Wörter.', 'By reading, listening, and writing I memorize words.'],
+            ['schwierig', 'difficult', 'Adjektiv', 'Am Anfang war die Grammatik etwas schwierig.', 'At the beginning the grammar was a bit difficult.'],
+            ['nützlich', 'useful', 'Adjektiv', 'Diese Lernmethode ist extrem nützlich.', 'This learning method is extremely useful.']
+        ],
+        sentences: [
+            { de: 'Können Sie das bitte noch einmal langsamer wiederholen?', en: 'Can you please repeat that once more more slowly?', sit: 'Fragen stellen', miss: 'wiederholen' },
+            { de: 'Wie spricht man dieses Wort richtig aus?', en: 'How do you pronounce this word correctly?', sit: 'Fragen stellen', miss: 'spricht' },
+            { de: 'Entschuldigung, ich habe die Frage nicht ganz verstanden.', en: 'Excuse me, I didn’t quite understand the question.', sit: 'Alltag', miss: 'verstanden' },
+            { de: 'Können Sie mir bitte ein Beispiel dazu geben?', en: 'Can you please give me an example for that?', sit: 'Fragen stellen', miss: 'Beispiel' },
+            { de: 'Was bedeutet dieser Ausdruck auf Englisch?', en: 'What does this expression mean in English?', sit: 'Fragen stellen', miss: 'bedeutet' },
+            { de: 'Keine Angst vor Fehlern, Übung macht den Meister!', en: 'Don’t be afraid of mistakes, practice makes perfect!', sit: 'Antworten', miss: 'Fehlern' },
+            { de: 'Ich bereite mich gerade auf die B1-Prüfung vor.', en: 'I am currently preparing for the B1 exam.', sit: 'Antworten', miss: 'Prüfung' },
+            { de: 'Darf ich im Unterricht ein Wörterbuch benutzen?', en: 'May I use a dictionary during class?', sit: 'Fragen stellen', miss: 'Wörterbuch' },
+            { de: 'Lesen, Hören und Schreiben zusammen helfen beim Merken.', en: 'Reading, listening, and writing together help with memorizing.', sit: 'Meinung', miss: 'Merken' },
+            { de: 'Regelmäßiges Wiederholen ist der Schlüssel zum Erfolg.', en: 'Regular reviewing is the key to success.', sit: 'Meinung', miss: 'Wiederholen' }
+        ],
+        passage: {
+            title: 'Erfolgreich Fremdsprachen lernen',
+            paragraphs: [
+                'Viele Lernende fragen sich, wie man sich neue Wörter am besten merken kann. Sprachlehrer empfehlen, verschiedene Sinne zu verbinden: Lesen, Hören und Schreiben.',
+                'Wenn man ein neues Wort zuerst hört, laut ausspricht, in einem Text liest und selbst einen Beispielsatz schreibt, bleibt es dauerhaft im Gedächtnis. Außerdem sollte man keine Angst vor Fehlern haben.'
+            ],
+            q: 'Welche Kombination empfehlen Sprachlehrer zum Wörterlernen?',
+            opts: ['Lesen, Hören und Schreiben verbinden', 'Nur Grammatiktabellen auswendig lernen', 'Nie laut sprechen', 'Wörter nur einmal ansehen'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Wie lernst du am liebsten Deutsch? Teile deine besten Tipps zum Vokabellernen.',
+            email: 'Schreibe deinem Lehrer eine E-Mail und bitte um Tipps für die Prüfungsvorbereitung.',
+            redemittel: ['Mir hilft es besonders, wenn ich...', 'Durch Lesen, Hören und Schreiben...', 'Keine Angst vor Fehlern, denn...']
+        },
+        pres: {
+            intro: 'Heute stelle ich vor, wie man effektiv eine neue Sprache lernt.',
+            body: 'Wenn man Wörter in Themen ordnet und regelmäßig wiederholt, macht man schnell Fortschritte.',
+            end: 'Mit Geduld und täglicher Übung erreicht jeder sein Ziel. Vielen Dank!'
+        }
+    },
+    {
+        id: 'gesundheit', icon: '🩺', title: '8. Gesundheit, Körper & Arzt', level: 'A1–B1 Alltag',
+        subtitle: 'Doctor visits, symptoms, pharmacy & healthy lifestyle',
+        core: [
+            ['die Gesundheit', 'health', 'Nomen', 'Gesundheit ist unser wichtigstes Gut.', 'Health is our most important asset.'],
+            ['der Arzt', 'doctor', 'Nomen', 'Bei Fieber sollte man zum Arzt gehen.', 'With a fever one should go to the doctor.'],
+            ['das Krankenhaus', 'hospital', 'Nomen', 'Meine Tante arbeitet als Ärztin im Krankenhaus.', 'My aunt works as a doctor in the hospital.'],
+            ['die Apotheke', 'pharmacy', 'Nomen', 'Das Medikament bekommen Sie in der Apotheke.', 'You can get the medication at the pharmacy.'],
+            ['die Krankschreibung', 'sick note', 'Nomen', 'Ich brauche eine Krankschreibung für die Firma.', 'I need a sick note for the company.'],
+            ['die Krankenkasse', 'health insurance', 'Nomen', 'Die Krankenkasse übernimmt die Kosten.', 'The health insurance covers the costs.'],
+            ['die Schmerzen', 'pain', 'Nomen', 'Ich habe seit gestern starke Kopfschmerzen.', 'I have had severe headaches since yesterday.'],
+            ['das Fieber', 'fever', 'Nomen', 'Das Kind hat hohes Fieber.', 'The child has a high fever.'],
+            ['die Erkältung', 'cold (illness)', 'Nomen', 'Bei einer Erkältung hilft heißer Tee.', 'Hot tea helps with a cold.'],
+            ['das Rezept', 'prescription', 'Nomen', 'Für diese Tabletten brauchen Sie ein Rezept.', 'For these pills you need a prescription.'],
+            ['das Medikament', 'medication', 'Nomen', 'Nehmen Sie das Medikament nach dem Essen.', 'Take the medication after eating.'],
+            ['die Bewegung', 'exercise / movement', 'Nomen', 'Tägliche Bewegung hält Körper und Geist fit.', 'Daily exercise keeps body and mind fit.'],
+            ['untersuchen', 'to examine', 'Verb', 'Der Arzt untersucht den Patienten gründlich.', 'The doctor examines the patient thoroughly.'],
+            ['sich erholen', 'to recover / rest', 'Verb', 'Du musst dich ein paar Tage gut erholen.', 'You need to rest well for a few days.'],
+            ['krank', 'sick / ill', 'Adjektiv', 'Heute bleibe ich krank im Bett.', 'Today I am staying sick in bed.'],
+            ['schwindelig', 'dizzy', 'Adjektiv', 'Mir ist heute Morgen etwas schwindelig.', 'I feel a bit dizzy this morning.']
+        ],
+        sentences: [
+            { de: 'Ich brauche dringend einen Termin beim Arzt.', en: 'I urgently need an appointment with the doctor.', sit: 'Alltag', miss: 'Termin' },
+            { de: 'Mir ist schwindelig und ich habe hohes Fieber.', en: 'I feel dizzy and I have a high fever.', sit: 'Alltag', miss: 'schwindelig' },
+            { de: 'Seit gestern habe ich starke Kopf- und Halsschmerzen.', en: 'Since yesterday I have had severe headaches and a sore throat.', sit: 'Alltag', miss: 'Halsschmerzen' },
+            { de: 'Wie oft am Tag muss ich diese Tabletten nehmen?', en: 'How many times a day do I have to take these pills?', sit: 'Fragen stellen', miss: 'Tabletten' },
+            { de: 'Ich brauche eine Krankschreibung für meinen Arbeitgeber.', en: 'I need a sick note for my employer.', sit: 'Alltag', miss: 'Krankschreibung' },
+            { de: 'Wo ist hier die nächste geöffnete Apotheke?', en: 'Where is the nearest open pharmacy here?', sit: 'Fragen stellen', miss: 'Apotheke' },
+            { de: 'Gute Besserung! Erhol dich gut zu Hause!', en: 'Get well soon! Recover well at home!', sit: 'Antworten', miss: 'Besserung' },
+            { de: 'Bezahlt die Krankenkasse dieses Medikament?', en: 'Does the health insurance pay for this medication?', sit: 'Fragen stellen', miss: 'Krankenkasse' },
+            { de: 'Tägliche Bewegung an der frischen Luft hält uns fit.', en: 'Daily exercise in the fresh air keeps us fit.', sit: 'Meinung', miss: 'Bewegung' },
+            { de: 'Ausreichend Schlaf ist genauso wichtig wie gesunde Ernährung.', en: 'Sufficient sleep is just as important as healthy nutrition.', sit: 'Meinung', miss: 'Schlaf' }
+        ],
+        passage: {
+            title: 'Beim Hausarzt und in der Apotheke',
+            paragraphs: [
+                'Wenn man eine starke Erkältung oder hohes Fieber hat, ruft man zuerst in der Arztpraxis an und vereinbart einen Termin. Der Arzt untersucht den Patienten und stellt bei Bedarf eine Krankschreibung für den Arbeitgeber aus.',
+                'Mit dem Rezept geht man anschließend in die Apotheke, wo man die passenden Medikamente und Tipps zur Einnahme erhält.'
+            ],
+            q: 'Wo holt man mit einem Rezept die Medikamente ab?',
+            opts: ['In der Apotheke', 'Auf der Post', 'Im Reisebüro', 'Im Rathaus'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Was tust du im Alltag, um gesund und fit zu bleiben?',
+            email: 'Schreibe deinem Arbeitgeber eine Krankmeldung für heute und morgen.',
+            redemittel: ['Um gesund zu bleiben, achte ich auf...', 'Leider bin ich heute krank und habe Fieber.', 'Ich schicke Ihnen die Krankschreibung zu.']
+        },
+        pres: {
+            intro: 'Heute spreche ich über Gesundheit und ein aktives Leben.',
+            body: 'Gesunde Ernährung, genug Schlaf und Bewegung an der frischen Luft stärken unser Immunsystem.',
+            end: 'Gesundheit kann man nicht kaufen, man muss sie pflegen. Vielen Dank!'
+        }
+    },
+    {
+        id: 'reisen', icon: '🚆', title: '9. Reisen, Verkehr & Orientierung', level: 'A1–B1 Alltag',
+        subtitle: 'Trains, announcements, directions, hotels & luggage',
+        core: [
+            ['die Reise', 'trip / journey', 'Nomen', 'Wir planen eine Reise durch Süddeutschland.', 'We are planning a trip through southern Germany.'],
+            ['der Bahnhof', 'train station', 'Nomen', 'Der Hauptbahnhof liegt mitten im Zentrum.', 'The central station is right in the center.'],
+            ['der Zug', 'train', 'Nomen', 'Der Zug nach München hat fünf Minuten Verspätung.', 'The train to Munich is five minutes delayed.'],
+            ['das Gleis', 'platform / track', 'Nomen', 'Der ICE fährt heute von Gleis sieben ab.', 'The ICE departs from platform seven today.'],
+            ['die Fahrkarte', 'ticket', 'Nomen', 'Bitte zeigen Sie Ihre Fahrkarte vor.', 'Please show your ticket.'],
+            ['die Haltestelle', 'bus/tram stop', 'Nomen', 'An der nächsten Haltestelle müssen wir aussteigen.', 'At the next stop we have to get off.'],
+            ['der Flughafen', 'airport', 'Nomen', 'Wir müssen zwei Stunden vor Abflug am Flughafen sein.', 'We must be at the airport two hours before departure.'],
+            ['der Koffer', 'suitcase', 'Nomen', 'Mein Koffer ist zum Glück nicht zu schwer.', 'Fortunately, my suitcase is not too heavy.'],
+            ['das Hotel', 'hotel', 'Nomen', 'Wir haben ein Doppelzimmer im Hotel gebucht.', 'We booked a double room at the hotel.'],
+            ['die Kreuzung', 'intersection', 'Nomen', 'Biegen Sie an der nächsten Kreuzung rechts ab.', 'Turn right at the next intersection.'],
+            ['umsteigen', 'to transfer / change', 'Verb', 'In Frankfurt müssen wir in einen anderen Zug umsteigen.', 'In Frankfurt we have to change to another train.'],
+            ['einsteigen', 'to board / get in', 'Verb', 'Bitte einsteigen, die Türen schließen!', 'Please board, the doors are closing!'],
+            ['aussteigen', 'to get off / exit', 'Verb', 'Wir steigen am Rathausplatz aus.', 'We are getting off at Rathausplatz.'],
+            ['verpassen', 'to miss (train/bus)', 'Verb', 'Wegen des Staus habe ich den Bus verpasst.', 'Because of the traffic jam I missed the bus.'],
+            ['geradeaus', 'straight ahead', 'Adverb', 'Gehen Sie immer geradeaus bis zur Ampel.', 'Go straight ahead all the way to the traffic light.']
+        ],
+        sentences: [
+            { de: 'Entschuldigung, fährt dieser Zug direkt nach Berlin?', en: 'Excuse me, does this train go directly to Berlin?', sit: 'Fragen stellen', miss: 'direkt' },
+            { de: 'Auf welchem Gleis fährt der ICE heute ab?', en: 'From which platform does the ICE depart today?', sit: 'Fragen stellen', miss: 'Gleis' },
+            { de: 'Ich habe leider meinen Anschlusszug verpasst.', en: 'Unfortunately, I missed my connecting train.', sit: 'Alltag', miss: 'Anschlusszug' },
+            { de: 'Können Sie mir den Weg auf dem Stadtplan zeigen?', en: 'Can you show me the way on the city map?', sit: 'Fragen stellen', miss: 'Stadtplan' },
+            { de: 'Gehen Sie immer geradeaus und dann an der Ampel links.', en: 'Go straight ahead and then left at the traffic light.', sit: 'Antworten', miss: 'geradeaus' },
+            { de: 'Entschuldigung, ist dieser Platz am Fenster noch frei?', en: 'Excuse me, is this window seat still free?', sit: 'Fragen stellen', miss: 'frei' },
+            { de: 'Mein Koffer ist am Flughafen leider nicht angekommen.', en: 'Unfortunately, my suitcase did not arrive at the airport.', sit: 'Alltag', miss: 'Koffer' },
+            { de: 'Gute Reise und komm gesund wieder zurück!', en: 'Have a good trip and come back safely!', sit: 'Antworten', miss: 'Reise' },
+            { de: 'Wann müssen wir an der nächsten Haltestelle aussteigen?', en: 'When do we have to get off at the next stop?', sit: 'Fragen stellen', miss: 'aussteigen' },
+            { de: 'Mit dem Zug zu reisen ist bequem und umweltfreundlich.', en: 'Traveling by train is comfortable and eco-friendly.', sit: 'Meinung', miss: 'bequem' }
+        ],
+        passage: {
+            title: 'Durchsage am Hauptbahnhof',
+            paragraphs: [
+                '„Achtung an Gleis vier! Der Intercity-Express nach Köln, planmäßige Abfahrt um vierzehn Uhr zwanzig, fährt heute wegen Bauarbeiten von Gleis sechs ab.“',
+                '„Reisende mit Anschluss nach Düsseldorf steigen bitte in Köln um. Wir bitten um Entschuldigung für die Änderung und wünschen Ihnen eine angenehme Reise!“'
+            ],
+            q: 'Von welchem Gleis fährt der Zug heute laut der Durchsage ab?',
+            opts: ['Von Gleis sechs', 'Von Gleis vier', 'Von Gleis eins', 'Er fällt komplett aus'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Reist du lieber mit dem Zug, dem Auto oder dem Flugzeug? Begründe deine Wahl.',
+            email: 'Schreibe einem Hotel eine E-Mail und frage nach einem freien Zimmer am Wochenende.',
+            redemittel: ['Mit dem Zug zu reisen hat den Vorteil, dass...', 'In ... muss man umsteigen.', 'Ich möchte ein Doppelzimmer buchen.']
+        },
+        pres: {
+            intro: 'Heute spreche ich über meine schönste Reise und öffentliche Verkehrsmittel.',
+            body: 'Züge sind bequem, man kann unterwegs lesen und schont gleichzeitig die Umwelt.',
+            end: 'Reisen öffnet den Horizont und bringt neue Erfahrungen. Vielen Dank!'
+        }
+    },
+    {
+        id: 'freizeit', icon: '⚽', title: '10. Freizeit, Hobbys & Sport', level: 'A1–B1 Alltag',
+        subtitle: 'Sports, clubs, cinema, concerts & weekend outings',
+        core: [
+            ['die Freizeit', 'free time', 'Nomen', 'In meiner Freizeit lese ich gerne Romane.', 'In my free time I like reading novels.'],
+            ['das Hobby', 'hobby', 'Nomen', 'Fotografieren ist mein liebstes Hobby.', 'Photography is my favorite hobby.'],
+            ['der Verein', 'club / association', 'Nomen', 'In Deutschland sind viele Menschen in einem Sportverein.', 'In Germany many people belong to a sports club.'],
+            ['der Ausflug', 'day trip / excursion', 'Nomen', 'Am Sonntag machen wir einen Ausflug an den See.', 'On Sunday we are taking a trip to the lake.'],
+            ['das Kino', 'cinema', 'Nomen', 'Im Kino läuft heute ein spannender Film.', 'An exciting movie is playing at the cinema today.'],
+            ['das Konzert', 'concert', 'Nomen', 'Die Karten für das Konzert waren schnell ausverkauft.', 'The tickets for the concert sold out quickly.'],
+            ['die Mannschaft', 'team', 'Nomen', 'Unsere Mannschaft hat das Spiel gewonnen!', 'Our team won the match!'],
+            ['das Training', 'training / practice', 'Nomen', 'Das Training findet jeden Dienstag statt.', 'Practice takes place every Tuesday.'],
+            ['gewinnen', 'to win', 'Verb', 'Wer wird wohl das Finale gewinnen?', 'Who do you think will win the final?'],
+            ['verlieren', 'to lose', 'Verb', 'Manchmal gewinnt man, manchmal verliert man.', 'Sometimes you win, sometimes you lose.'],
+            ['sich treffen', 'to meet up', 'Verb', 'Wollen wir uns morgen im Park treffen?', 'Shall we meet up in the park tomorrow?'],
+            ['ausfallen', 'to be canceled', 'Verb', 'Wegen Regen fällt das Spiel heute aus.', 'Due to rain the game is canceled today.'],
+            ['spannend', 'exciting', 'Adjektiv', 'Das Buch war bis zur letzten Seite spannend.', 'The book was exciting until the very last page.'],
+            ['lustig', 'funny', 'Adjektiv', 'Wir haben im Theater viel gelacht, es war sehr lustig.', 'We laughed a lot at the theater, it was very funny.']
+        ],
+        sentences: [
+            { de: 'Was machst du am liebsten in deiner Freizeit?', en: 'What do you like doing best in your free time?', sit: 'Fragen stellen', miss: 'Freizeit' },
+            { de: 'Hast du am Freitagabend Lust auf Kino?', en: 'Do you feel like going to the cinema on Friday evening?', sit: 'Fragen stellen', miss: 'Lust' },
+            { de: 'Ja, sehr gerne! Wann und wo treffen wir uns?', en: 'Yes, gladly! When and where are we meeting?', sit: 'Antworten', miss: 'treffen' },
+            { de: 'Ich treibe dreimal pro Woche Sport im Verein.', en: 'I do sports three times a week in a club.', sit: 'Antworten', miss: 'Verein' },
+            { de: 'Viel Spaß beim Konzert und ein schönes Wochenende!', en: 'Have fun at the concert and have a nice weekend!', sit: 'Antworten', miss: 'Spaß' },
+            { de: 'Gibt es noch Karten für die Vorstellung heute Abend?', en: 'Are there still tickets for tonight’s show?', sit: 'Fragen stellen', miss: 'Karten' },
+            { de: 'Der Film war unglaublich spannend und lustig.', en: 'The movie was unbelievably exciting and funny.', sit: 'Antworten', miss: 'spannend' },
+            { de: 'Bei schönem Wetter mache ich gerne einen Ausflug.', en: 'In nice weather I like to go on a day trip.', sit: 'Antworten', miss: 'Ausflug' },
+            { de: 'Das Training fällt heute wegen Regen leider aus.', en: 'Practice is unfortunately canceled today due to rain.', sit: 'Alltag', miss: 'Training' },
+            { de: 'Hobbys sind der beste Ausgleich zum stressigen Alltag.', en: 'Hobbies are the best balance to stressful everyday life.', sit: 'Meinung', miss: 'Ausgleich' }
+        ],
+        passage: {
+            title: 'Sportvereine in Deutschland',
+            paragraphs: [
+                'Sport spielt in der Freizeit vieler Menschen eine große Rolle. Besonders beliebt sind Sportvereine, in denen man gemeinsam Fußball, Tennis oder Handball spielt.',
+                'Im Verein geht es nicht nur darum, Spiele zu gewinnen, sondern auch darum, neue Freunde zu finden und einen guten Ausgleich zum Beruf zu haben.'
+            ],
+            q: 'Warum sind Sportvereine laut dem Text so beliebt?',
+            opts: ['Man findet Freunde und hat einen Ausgleich zum Beruf', 'Man verdient dort viel Geld', 'Es gibt nie Training', 'Man spielt immer allein'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Welche Hobbys helfen dir am besten, nach einem stressigen Tag abzuschalten?',
+            email: 'Schreibe einem Freund und schlage einen Ausflug oder Kinobesuch am Wochenende vor.',
+            redemittel: ['In meiner Freizeit mache ich am liebsten...', 'Hast du am Wochenende Lust auf...?', 'Sport ist ein toller Ausgleich, weil...']
+        },
+        pres: {
+            intro: 'Heute stelle ich meine Hobbys und meine Freizeitgestaltung vor.',
+            body: 'Ich treibe gerne Sport und mache am Wochenende Ausflüge in die Natur.',
+            end: 'Eine aktive Freizeit macht glücklich und hält gesund. Vielen Dank!'
+        }
+    },
+    {
+        id: 'wetter', icon: '🌦️', title: '11. Wetter, Natur & Tiere', level: 'A1–B1 Alltag',
+        subtitle: 'Weather forecasts, seasons, landscapes & pets',
+        core: [
+            ['das Wetter', 'weather', 'Nomen', 'Wie wird das Wetter morgen?', 'How will the weather be tomorrow?'],
+            ['die Sonne', 'sun', 'Nomen', 'Endlich scheint wieder die Sonne!', 'Finally the sun is shining again!'],
+            ['der Regen', 'rain', 'Nomen', 'Nach dem Regen sieht man oft einen Regenbogen.', 'After the rain you often see a rainbow.'],
+            ['der Regenschirm', 'umbrella', 'Nomen', 'Vergiss deinen Regenschirm nicht!', 'Don’t forget your umbrella!'],
+            ['der Schnee', 'snow', 'Nomen', 'Im Winter liegt in den Bergen viel Schnee.', 'In winter there is a lot of snow in the mountains.'],
+            ['der Wind', 'wind', 'Nomen', 'An der Küste weht oft ein starker Wind.', 'A strong wind often blows on the coast.'],
+            ['die Temperatur', 'temperature', 'Nomen', 'Die Temperaturen steigen auf zwanzig Grad.', 'Temperatures are rising to twenty degrees.'],
+            ['der Frühling', 'spring', 'Nomen', 'Im Frühling blühen alle Bäume und Blumen.', 'In spring all trees and flowers bloom.'],
+            ['der Sommer', 'summer', 'Nomen', 'Im Sommer fahren viele ans Meer.', 'In summer many go to the sea.'],
+            ['der Herbst', 'autumn / fall', 'Nomen', 'Im Herbst werden die Blätter bunt.', 'In autumn the leaves turn colorful.'],
+            ['der Winter', 'winter', 'Nomen', 'Im Winter wird es schon um siebzehn Uhr dunkel.', 'In winter it gets dark as early as five p.m.'],
+            ['der Wald', 'forest', 'Nomen', 'Wir gehen am Sonntag im Wald spazieren.', 'We are going for a walk in the forest on Sunday.'],
+            ['der Berg', 'mountain', 'Nomen', 'Von dem Berg hat man eine tolle Aussicht.', 'From the mountain you have a great view.'],
+            ['das Meer', 'sea', 'Nomen', 'Die frische Luft am Meer tut mir gut.', 'The fresh air by the sea does me good.'],
+            ['das Haustier', 'pet', 'Nomen', 'Hunde und Katzen sind beliebte Haustiere.', 'Dogs and cats are popular pets.'],
+            ['scheinen', 'to shine', 'Verb', 'Heute scheint die Sonne den ganzen Tag.', 'Today the sun shines all day long.'],
+            ['regnen', 'to rain', 'Verb', 'Es regnet schon seit heute Morgen.', 'It has been raining since this morning.'],
+            ['blühen', 'to bloom', 'Verb', 'Im April blühen die Kirschbäume.', 'In April the cherry trees bloom.'],
+            ['neblig', 'foggy', 'Adjektiv', 'Morgens ist es im Herbst oft neblig.', 'In the morning it is often foggy in autumn.'],
+            ['angenehm', 'pleasant', 'Adjektiv', 'Zwanzig Grad sind eine angenehme Temperatur.', 'Twenty degrees is a pleasant temperature.']
+        ],
+        sentences: [
+            { de: 'Wie wird das Wetter am Wochenende bei euch?', en: 'How will the weather be this weekend where you are?', sit: 'Fragen stellen', miss: 'Wetter' },
+            { de: 'Nimm lieber einen Regenschirm mit, es sieht nach Regen aus.', en: 'Better take an umbrella with you, it looks like rain.', sit: 'Alltag', miss: 'Regenschirm' },
+            { de: 'Heute scheint die Sonne bei angenehmen zwanzig Grad.', en: 'Today the sun is shining at a pleasant twenty degrees.', sit: 'Antworten', miss: 'scheint' },
+            { de: 'Im Winter ist es morgens oft glatt und neblig.', en: 'In winter it is often slippery and foggy in the morning.', sit: 'Alltag', miss: 'neblig' },
+            { de: 'Welche Jahreszeit gefällt dir persönlich am besten?', en: 'Which season do you personally like best?', sit: 'Fragen stellen', miss: 'Jahreszeit' },
+            { de: 'Im Frühling, wenn alles blüht, bin ich am liebsten draußen.', en: 'In spring, when everything blooms, I like being outside best.', sit: 'Antworten', miss: 'blüht' },
+            { de: 'Bei Sturm sollte man nicht im Wald spazieren gehen.', en: 'During a storm one should not go for a walk in the forest.', sit: 'Alltag', miss: 'Sturm' },
+            { de: 'Die frische Luft am Meer tut mir immer gut.', en: 'The fresh air by the sea always does me good.', sit: 'Antworten', miss: 'Luft' },
+            { de: 'Hast du ein Haustier zu Hause?', en: 'Do you have a pet at home?', sit: 'Fragen stellen', miss: 'Haustier' },
+            { de: 'Wir verbringen unseren Urlaub lieber in den Bergen als am Strand.', en: 'We prefer spending our vacation in the mountains rather than at the beach.', sit: 'Meinung', miss: 'Bergen' }
+        ],
+        passage: {
+            title: 'Wetterbericht für das Wochenende',
+            paragraphs: [
+                'Am Samstag scheint im Süden die Sonne bei angenehmen zwanzig Grad. Im Norden zieht am Nachmittag jedoch starker Wind auf, und es kann leicht regnen — nehmen Sie also einen Regenschirm mit.',
+                'Am Sonntag beruhigt sich das Wetter überall, ideal für einen Spaziergang im Wald oder einen Ausflug in die Berge.'
+            ],
+            q: 'Was sollte man am Samstag im Norden mitnehmen?',
+            opts: ['Einen Regenschirm', 'Ski und Schlitten', 'Nur Badesachen', 'Eine Sonnenbrille für die Nacht'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Welche Jahreszeit magst du am liebsten und warum? Beschreibe deine Lieblingsaktivitäten.',
+            email: 'Schreibe einem Freund, wie das Wetter bei dir ist und was ihr bei Regen unternehmen könnt.',
+            redemittel: ['Meine Lieblingsjahreszeit ist..., weil...', 'Wenn die Sonne scheint, gehe ich...', 'Bei Regen kann man...']
+        },
+        pres: {
+            intro: 'Heute spreche ich über die vier Jahreszeiten und die Natur.',
+            body: 'Jede Jahreszeit hat ihren Reiz: im Frühling blüht alles, im Sommer fährt man ans Meer.',
+            end: 'Zeit in der Natur zu verbringen entspannt uns alle. Vielen Dank!'
+        }
+    },
+    {
+        id: 'umwelt', icon: '🌱', title: '12. Umwelt, Energie & Gesellschaft', level: 'A2–B2 Alltag',
+        subtitle: 'Recycling, saving energy, climate & civic responsibility',
+        core: [
+            ['die Umwelt', 'environment', 'Nomen', 'Wir müssen unsere Umwelt gemeinsam schützen.', 'We must protect our environment together.'],
+            ['der Umweltschutz', 'environmental protection', 'Nomen', 'Umweltschutz fängt im eigenen Haushalt an.', 'Environmental protection starts in one’s own household.'],
+            ['der Müll', 'trash / waste', 'Nomen', 'In Deutschland trennt man den Müll sehr genau.', 'In Germany people separate trash very carefully.'],
+            ['das Altpapier', 'waste paper', 'Nomen', 'Zeitungen gehören in die blaue Tonne für Altpapier.', 'Newspapers belong in the blue bin for waste paper.'],
+            ['das Plastik', 'plastic', 'Nomen', 'Wir versuchen, weniger Plastik zu verbrauchen.', 'We try to consume less plastic.'],
+            ['die Energie', 'energy', 'Nomen', 'Sonne und Wind liefern saubere Energie.', 'Sun and wind provide clean energy.'],
+            ['der Strom', 'electricity', 'Nomen', 'Wir sparen Strom, indem wir Geräte ausschalten.', 'We save electricity by turning off devices.'],
+            ['das Fahrrad', 'bicycle', 'Nomen', 'Mit dem Fahrrad ist man in der Stadt schnell unterwegs.', 'By bicycle you get around quickly in the city.'],
+            ['der Klimawandel', 'climate change', 'Nomen', 'Der Klimawandel betrifft alle Länder der Erde.', 'Climate change affects all countries on Earth.'],
+            ['die Verantwortung', 'responsibility', 'Nomen', 'Jeder trägt Verantwortung für die Zukunft.', 'Everyone bears responsibility for the future.'],
+            ['trennen', 'to separate (trash)', 'Verb', 'Wir trennen Glas, Papier und Biomüll.', 'We separate glass, paper, and organic waste.'],
+            ['sparen', 'to save', 'Verb', 'Beim Duschen kann man viel Wasser sparen.', 'When showering you can save a lot of water.'],
+            ['recyceln', 'to recycle', 'Verb', 'Flaschen und Dosen kann man gut recyceln.', 'Bottles and cans can be recycled well.'],
+            ['schützen', 'to protect', 'Verb', 'Wir müssen Wälder und Meere schützen.', 'We must protect forests and seas.'],
+            ['umweltfreundlich', 'eco-friendly', 'Adjektiv', 'Das Fahrrad ist ein umweltfreundliches Verkehrsmittel.', 'The bicycle is an eco-friendly means of transport.'],
+            ['nachhaltig', 'sustainable', 'Adjektiv', 'Nachhaltige Produkte halten oft länger.', 'Sustainable products often last longer.']
+        ],
+        sentences: [
+            { de: 'In welche Tonne gehört hier das Altpapier?', en: 'Which bin does the waste paper belong in here?', sit: 'Fragen stellen', miss: 'Altpapier' },
+            { de: 'Wir trennen unseren Müll konsequent jeden Tag.', en: 'We separate our trash consistently every day.', sit: 'Antworten', miss: 'trennen' },
+            { de: 'Bitte schalte das Licht aus, wenn du das Zimmer verlässt.', en: 'Please turn off the light when you leave the room.', sit: 'Alltag', miss: 'ausschalten' },
+            { de: 'Ich nehme zum Einkaufen immer meine eigene Stofftasche mit.', en: 'I always bring my own cloth bag with me when shopping.', sit: 'Antworten', miss: 'Stofftasche' },
+            { de: 'Wie können wir im Haushalt mehr Energie sparen?', en: 'How can we save more energy in the household?', sit: 'Fragen stellen', miss: 'Energie' },
+            { de: 'Für kurze Strecken nutze ich immer das Fahrrad.', en: 'For short distances I always use the bicycle.', sit: 'Antworten', miss: 'Fahrrad' },
+            { de: 'Umweltschutz fängt bei jedem Einzelnen von uns an.', en: 'Environmental protection starts with each individual of us.', sit: 'Meinung', miss: 'Umweltschutz' },
+            { de: 'Erneuerbare Energien wie Sonne und Wind sind die Zukunft.', en: 'Renewable energies like sun and wind are the future.', sit: 'Meinung', miss: 'Erneuerbare' },
+            { de: 'Wir sollten weniger Plastik kaufen und mehr recyceln.', en: 'We should buy less plastic and recycle more.', sit: 'Meinung', miss: 'Plastik' },
+            { de: 'In einer starken Gemeinschaft übernimmt jeder Verantwortung.', en: 'In a strong community everyone takes responsibility.', sit: 'Meinung', miss: 'Verantwortung' }
+        ],
+        passage: {
+            title: 'Kleine Schritte für den Umweltschutz',
+            paragraphs: [
+                'Viele Menschen denken, dass nur große Politik die Umwelt schützen kann. Doch auch im eigenen Alltag kann jeder einen wichtigen Beitrag leisten.',
+                'Wenn wir unseren Müll trennen, weniger Plastik kaufen, Energie sparen und kurze Strecken mit dem Fahrrad fahren, reduzieren wir unseren ökologischen Fußabdruck deutlich.'
+            ],
+            q: 'Was kann man laut dem Text im Alltag für die Umwelt tun?',
+            opts: ['Müll trennen und Fahrrad fahren', 'Immer das Licht brennen lassen', 'Mehr Plastik kaufen', 'Nie recyceln'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Was tust du persönlich für den Umweltschutz im Alltag? Schreibe einen Forumsbeitrag.',
+            email: 'Schreibe deiner Hausverwaltung und schlage bessere Möglichkeiten zur Mülltrennung vor.',
+            redemittel: ['Umweltschutz fängt bei jedem Einzelnen an.', 'Ich versuche, weniger Plastik zu nutzen, indem ich...', 'Meiner Meinung nach sollten wir mehr Energie sparen.']
+        },
+        pres: {
+            intro: 'Heute spreche ich über praktischen Umweltschutz im Alltag.',
+            body: 'Mülltrennung, Recycling und nachhaltiges Einkaufen sind einfache Schritte mit großer Wirkung.',
+            end: 'Wir haben nur diese eine Erde — schützen wir sie gemeinsam. Danke!'
+        }
+    },
+    {
+        id: 'gefuehle', icon: '💬', title: '13. Gefühle, Meinung & Diskussion', level: 'A2–B2 Alltag',
+        subtitle: 'Expressing opinions, agreeing, disagreeing & emotions',
+        core: [
+            ['die Meinung', 'opinion', 'Nomen', 'Meiner Meinung nach ist das eine gute Idee.', 'In my opinion, that is a good idea.'],
+            ['der Vorschlag', 'suggestion', 'Nomen', 'Dein Vorschlag gefällt mir sehr gut.', 'I like your suggestion very much.'],
+            ['die Lösung', 'solution', 'Nomen', 'Gemeinsam finden wir bestimmt eine Lösung.', 'Together we will definitely find a solution.'],
+            ['das Verständnis', 'understanding', 'Nomen', 'Vielen Dank für Ihr Verständnis!', 'Thank you very much for your understanding!'],
+            ['die Geduld', 'patience', 'Nomen', 'Beim Sprachenlernen braucht man Geduld.', 'When learning languages you need patience.'],
+            ['die Freude', 'joy', 'Nomen', 'Es macht mir große Freude, Deutsch zu sprechen.', 'It gives me great joy to speak German.'],
+            ['die Sorge', 'worry', 'Nomen', 'Mach dir keine Sorgen, alles wird gut!', 'Don’t worry, everything will be fine!'],
+            ['der Vorteil', 'advantage', 'Nomen', 'Ein großer Vorteil ist die Flexibilität.', 'A big advantage is the flexibility.'],
+            ['der Nachteil', 'disadvantage', 'Nomen', 'Jede Medaille hat auch Nachteile.', 'Every coin also has disadvantages.'],
+            ['sich freuen', 'to look forward / be happy', 'Verb', 'Ich freue mich sehr auf unser Treffen!', 'I am really looking forward to our meeting!'],
+            ['zustimmen', 'to agree', 'Verb', 'Ich stimme dir in diesem Punkt völlig zu.', 'I completely agree with you on this point.'],
+            ['widersprechen', 'to disagree', 'Verb', 'Hier muss ich dir leider widersprechen.', 'Here I unfortunately have to disagree with you.'],
+            ['überzeugen', 'to convince', 'Verb', 'Deine Argumente haben mich überzeugt.', 'Your arguments convinced me.'],
+            ['einerseits', 'on the one hand', 'Adverb', 'Einerseits ist es günstig, andererseits dauert es länger.', 'On the one hand it is cheap, on the other hand it takes longer.'],
+            ['andererseits', 'on the other hand', 'Adverb', 'Andererseits muss man auch die Risiken sehen.', 'On the other hand one must also see the risks.'],
+            ['sicher', 'sure / certain', 'Adjektiv', 'Ich bin mir ganz sicher, dass das klappt.', 'I am completely sure that this will work.']
+        ],
+        sentences: [
+            { de: 'Meiner Meinung nach ist das ein sehr wichtiger Punkt.', en: 'In my opinion, that is a very important point.', sit: 'Meinung', miss: 'Meinung' },
+            { de: 'Da bin ich ganz deiner Meinung!', en: 'I completely agree with you on that!', sit: 'Antworten', miss: 'ganz' },
+            { de: 'Ich sehe das ehrlich gesagt etwas anders.', en: 'To be honest, I see that a bit differently.', sit: 'Meinung', miss: 'anders' },
+            { de: 'Einerseits hast du recht, andererseits gibt es auch Nachteile.', en: 'On the one hand you are right, on the other hand there are also disadvantages.', sit: 'Meinung', miss: 'andererseits' },
+            { de: 'Was hältst du von diesem Vorschlag?', en: 'What do you think of this suggestion?', sit: 'Fragen stellen', miss: 'Vorschlag' },
+            { de: 'Ich bin mir noch nicht ganz sicher, was ich tun soll.', en: 'I am not quite sure yet what I should do.', sit: 'Antworten', miss: 'sicher' },
+            { de: 'Mach dir keine Sorgen, wir finden bestimmt eine Lösung!', en: 'Don’t worry, we will definitely find a solution!', sit: 'Antworten', miss: 'Lösung' },
+            { de: 'Ich freue mich riesig auf unser nächstes Treffen!', en: 'I am hugely looking forward to our next meeting!', sit: 'Antworten', miss: 'freue' },
+            { de: 'Vielen Dank für dein Verständnis und deine Geduld.', en: 'Thank you very much for your understanding and patience.', sit: 'Antworten', miss: 'Verständnis' },
+            { de: 'Zusammenfassend lässt sich sagen, dass wir uns einig sind.', en: 'In summary, it can be said that we agree.', sit: 'Meinung', miss: 'Zusammenfassend' }
+        ],
+        passage: {
+            title: 'Höflich diskutieren auf Deutsch',
+            paragraphs: [
+                'In einer Diskussion oder Debatte ist es wichtig, die eigene Meinung klar, aber höflich zu formulieren. Ausdrücke wie „Meiner Meinung nach“ oder „Ich sehe das etwas anders“ helfen dabei, respektvoll zu bleiben.',
+                'Wenn man sowohl Vorteile als auch Nachteile nennt („einerseits ... andererseits ...“), wirkt die eigene Argumentation besonders überzeugend.'
+            ],
+            q: 'Welche Wörter helfen dabei, Vor- und Nachteile gegenüberzustellen?',
+            opts: ['Einerseits ... andererseits ...', 'Gestern ... morgen ...', 'Oben ... unten ...', 'Links ... rechts ...'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Schreibe eine kurze Stellungnahme zu einem Thema deiner Wahl mit „Einerseits ... andererseits ...“.',
+            email: 'Bedanke dich per E-Mail bei jemandem für seine Geduld und Unterstützung.',
+            redemittel: ['Meiner Meinung nach...', 'Einerseits ..., andererseits ...', 'Da bin ich ganz deiner Meinung!']
+        },
+        pres: {
+            intro: 'Heute zeige ich, wie man in einer Diskussion überzeugend argumentiert.',
+            body: 'Zuerst hört man aktiv zu, nennt dann Vorteile und Nachteile und schlägt eine Lösung vor.',
+            end: 'Respektvolle Gespräche bringen uns alle weiter. Vielen Dank!'
+        }
+    },
+    {
+        id: 'geld', icon: '💳', title: '14. Geld, Bank & Behörden', level: 'A2–B1 Alltag',
+        subtitle: 'Banking, cash vs card, forms, contracts & registration',
+        core: [
+            ['das Geld', 'money', 'Nomen', 'Zeit ist manchmal wichtiger als Geld.', 'Time is sometimes more important than money.'],
+            ['die Bank', 'bank', 'Nomen', 'Ich gehe zur Bank, um ein Konto zu eröffnen.', 'I am going to the bank to open an account.'],
+            ['das Konto', 'bank account', 'Nomen', 'Mein Girokonto ist kostenlos.', 'My checking account is free of charge.'],
+            ['der Geldautomat', 'ATM', 'Nomen', 'Am Geldautomaten hebe ich Bargeld ab.', 'At the ATM I withdraw cash.'],
+            ['das Bargeld', 'cash', 'Nomen', 'In kleinen Bäckereien braucht man oft Bargeld.', 'In small bakeries you often need cash.'],
+            ['die Karte', 'card (debit/credit)', 'Nomen', 'Ich zahle fast alles mit Karte.', 'I pay for almost everything by card.'],
+            ['das Formular', 'form', 'Nomen', 'Bitte füllen Sie dieses Formular aus.', 'Please fill out this form.'],
+            ['der Vertrag', 'contract', 'Nomen', 'Lesen Sie den Vertrag vor der Unterschrift genau.', 'Read the contract carefully before signing.'],
+            ['die Unterschrift', 'signature', 'Nomen', 'Hier unten fehlt noch Ihre Unterschrift.', 'Your signature is still missing down here.'],
+            ['das Dokument', 'document', 'Nomen', 'Bringen Sie Ihren Ausweis und alle Dokumente mit.', 'Bring your ID and all documents with you.'],
+            ['das Bürgeramt', 'citizens’ office', 'Nomen', 'Nach dem Umzug meldet man sich im Bürgeramt an.', 'After moving, you register at the citizens’ office.'],
+            ['überweisen', 'to transfer (money)', 'Verb', 'Ich überweise die Miete am Ersten des Monats.', 'I transfer the rent on the first of the month.'],
+            ['ausfüllen', 'to fill out', 'Verb', 'Können Sie mir helfen, den Antrag auszufüllen?', 'Can you help me fill out the application?'],
+            ['unterschreiben', 'to sign', 'Verb', 'Bitte unterschreiben Sie auf beiden Seiten.', 'Please sign on both pages.'],
+            ['anmelden', 'to register', 'Verb', 'Ich möchte meinen Wohnsitz anmelden.', 'I would like to register my residence.'],
+            ['kostenlos', 'free of charge', 'Adjektiv', 'Die Beratung bei der Bank ist kostenlos.', 'The consultation at the bank is free of charge.']
+        ],
+        sentences: [
+            { de: 'Kann ich hier auch mit Karte bezahlen oder nur bar?', en: 'Can I also pay by card here or only in cash?', sit: 'Fragen stellen', miss: 'Karte' },
+            { de: 'Ich möchte gerne ein kostenloses Girokonto eröffnen.', en: 'I would like to open a free checking account.', sit: 'Alltag', miss: 'eröffnen' },
+            { de: 'Wo befindet sich hier der nächste Geldautomat?', en: 'Where is the nearest ATM located here?', sit: 'Fragen stellen', miss: 'Geldautomat' },
+            { de: 'Ich möchte meinen neuen Wohnsitz im Bürgeramt anmelden.', en: 'I would like to register my new residence at the citizens’ office.', sit: 'Alltag', miss: 'anmelden' },
+            { de: 'Welche Dokumente muss ich zu dem Termin mitbringen?', en: 'Which documents do I have to bring to the appointment?', sit: 'Fragen stellen', miss: 'Dokumente' },
+            { de: 'Können Sie mir bitte helfen, dieses Formular auszufüllen?', en: 'Can you please help me fill out this form?', sit: 'Fragen stellen', miss: 'auszufüllen' },
+            { de: 'Bitte unterschreiben Sie hier unten auf der Linie.', en: 'Please sign down here on the line.', sit: 'Alltag', miss: 'unterschreiben' },
+            { de: 'Ich überweise dir das Geld noch heute Abend.', en: 'I will transfer the money to you tonight.', sit: 'Antworten', miss: 'überweise' },
+            { de: 'Man sollte jeden Vertrag vor der Unterschrift genau lesen.', en: 'One should read every contract carefully before signing.', sit: 'Meinung', miss: 'Vertrag' },
+            { de: 'Wer regelmäßig etwas spart, hat mehr finanzielle Sicherheit.', en: 'Whoever saves something regularly has more financial security.', sit: 'Meinung', miss: 'spart' }
+        ],
+        passage: {
+            title: 'Bargeld oder Kartenzahlung?',
+            paragraphs: [
+                'In Deutschland bezahlen immer mehr Menschen bequem mit Karte oder Smartphone. Trotzdem haben viele Bürger noch Bargeld im Portemonnaie, weil kleine Cafés manchmal keine Kartenzahlung akzeptieren.',
+                'Wenn man neu in eine Stadt zieht, eröffnet man zuerst ein Konto bei einer Bank und meldet seine neue Adresse mit den nötigen Dokumenten beim Bürgeramt an.'
+            ],
+            q: 'Warum haben viele Menschen in Deutschland noch Bargeld dabei?',
+            opts: ['Weil kleine Cafés manchmal keine Karte akzeptieren', 'Weil Banken verboten sind', 'Weil Karten nicht existieren', 'Weil Münzen aus Gold sind'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Zahlst du lieber mit Karte oder mit Bargeld? Schreibe deine Meinung.',
+            email: 'Schreibe einer Bank eine E-Mail und vereinbare einen Termin zur Kontoeröffnung.',
+            redemittel: ['Ich zahle meistens mit Karte, weil...', 'Trotzdem ist Bargeld wichtig, wenn...', 'Welche Dokumente muss ich mitbringen?']
+        },
+        pres: {
+            intro: 'Heute spreche ich über den Umgang mit Geld und digitalem Bezahlen.',
+            body: 'Kartenzahlung ist schnell und übersichtlich, aber Bargeld hilft dabei, Ausgaben zu kontrollieren.',
+            end: 'Eine gute Finanzplanung gibt Sicherheit im Alltag. Vielen Dank!'
+        }
+    },
+    {
+        id: 'medien', icon: '📱', title: '15. Technologie, Medien & Internet', level: 'A2–B2 Alltag',
+        subtitle: 'Smartphones, Wi-Fi, files, news & digital safety',
+        core: [
+            ['das Internet', 'internet', 'Nomen', 'Ohne Internet funktioniert heute fast nichts mehr.', 'Without the internet almost nothing works anymore today.'],
+            ['das Handy', 'mobile phone', 'Nomen', 'Mein Handy ist immer lautlos im Unterricht.', 'My mobile phone is always on silent during class.'],
+            ['der Computer', 'computer', 'Nomen', 'Ich schreibe meine Texte am Computer.', 'I write my texts on the computer.'],
+            ['das WLAN', 'Wi-Fi', 'Nomen', 'Gibt es hier kostenloses WLAN?', 'Is there free Wi-Fi here?'],
+            ['das Passwort', 'password', 'Nomen', 'Ein sicheres Passwort hat Zahlen und Buchstaben.', 'A secure password has numbers and letters.'],
+            ['die Nachricht', 'message / news', 'Nomen', 'Ich habe deine Nachricht gerade gelesen.', 'I just read your message.'],
+            ['die Datei', 'file', 'Nomen', 'Ich schicke dir die Datei im Anhang.', 'I am sending you the file in the attachment.'],
+            ['der Bildschirm', 'screen', 'Nomen', 'Pausen vom Bildschirm tun den Augen gut.', 'Breaks from the screen are good for the eyes.'],
+            ['das Ladegerät', 'charger', 'Nomen', 'Hast du kurz ein Ladegerät für mich?', 'Do you briefly have a charger for me?'],
+            ['die Nachrichten', 'news', 'Nomen', 'Abends sehe ich oft die Nachrichten.', 'In the evening I often watch the news.'],
+            ['speichern', 'to save (file)', 'Verb', 'Speichere das Dokument regelmäßig ab!', 'Save the document regularly!'],
+            ['herunterladen', 'to download', 'Verb', 'Du kannst die App kostenlos herunterladen.', 'You can download the app for free.'],
+            ['teilen', 'to share', 'Verb', 'Kannst du den Link mit der Gruppe teilen?', 'Can you share the link with the group?'],
+            ['recherchieren', 'to research', 'Verb', 'Für den Vortrag recherchiere ich im Internet.', 'For the lecture I research on the internet.'],
+            ['praktisch', 'practical', 'Adjektiv', 'Lern-Apps sind im Alltag super praktisch.', 'Learning apps are super practical in everyday life.'],
+            ['vorsichtig', 'careful', 'Adjektiv', 'Im Netz sollte man mit privaten Daten vorsichtig sein.', 'Online one should be careful with private data.']
+        ],
+        sentences: [
+            { de: 'Wie lautet hier bitte das Passwort für das WLAN?', en: 'What is the password for the Wi-Fi here, please?', sit: 'Fragen stellen', miss: 'Passwort' },
+            { de: 'Mein Akku ist fast leer, hast du ein Ladegerät?', en: 'My battery is almost empty, do you have a charger?', sit: 'Alltag', miss: 'Ladegerät' },
+            { de: 'Ich schicke dir die Datei gleich per E-Mail.', en: 'I will send you the file right away by email.', sit: 'Antworten', miss: 'Datei' },
+            { de: 'Kannst du mir den Link bitte per Nachricht teilen?', en: 'Can you please share the link with me via message?', sit: 'Fragen stellen', miss: 'Link' },
+            { de: 'Die Internetverbindung ist heute leider sehr langsam.', en: 'Unfortunately, the internet connection is very slow today.', sit: 'Alltag', miss: 'Internetverbindung' },
+            { de: 'Hast du heute schon die aktuellen Nachrichten gelesen?', en: 'Have you already read the current news today?', sit: 'Fragen stellen', miss: 'Nachrichten' },
+            { de: 'Vergiss nicht, deine Arbeit regelmäßig zu speichern!', en: 'Don’t forget to save your work regularly!', sit: 'Alltag', miss: 'speichern' },
+            { de: 'Diese Lern-App ist kostenlos und unglaublich praktisch.', en: 'This learning app is free and unbelievably practical.', sit: 'Antworten', miss: 'praktisch' },
+            { de: 'Man sollte im Internet vorsichtig mit persönlichen Daten sein.', en: 'One should be careful with personal data on the internet.', sit: 'Meinung', miss: 'Daten' },
+            { de: 'Regelmäßige Pausen vom Bildschirm sind gut für die Augen.', en: 'Regular breaks from the screen are good for the eyes.', sit: 'Meinung', miss: 'Bildschirm' }
+        ],
+        passage: {
+            title: 'Digitale Medien beim Sprachenlernen',
+            paragraphs: [
+                'Smartphones und Computer haben das Lernen revolutioniert. Mit digitalen Programmen kann man überall im Bus oder zu Hause neue Wörter hören und üben.',
+                'Gleichzeitig sollte man aber regelmäßige Pausen vom Bildschirm einlegen und im Internet immer vorsichtig mit persönlichen Daten und Passwörtern umgehen.'
+            ],
+            q: 'Worauf sollte man laut dem Text bei digitalen Medien achten?',
+            opts: ['Pausen vom Bildschirm einlegen und Daten schützen', 'Passwörter öffentlich teilen', 'Nie wieder Bücher lesen', 'Das Handy nie ausschalten'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Wie nutzt du dein Smartphone und das Internet zum Deutschlernen?',
+            email: 'Schreibe einem Kurskollegen eine E-Mail und schicke ihm eine hilfreiche Lern-Datei.',
+            redemittel: ['Digitale Medien sind praktisch, weil...', 'Gleichzeitig sollte man vorsichtig sein...', 'Ich schicke dir die Datei im Anhang.']
+        },
+        pres: {
+            intro: 'Heute spreche ich über Chancen und Risiken von Smartphones im Alltag.',
+            body: 'Sie helfen uns beim Kommunizieren und Lernen, aber zu viel Bildschirmzeit macht müde.',
+            end: 'Ein bewusster Umgang mit Technik ist der beste Weg. Vielen Dank!'
+        }
+    },
+    {
+        id: 'armut', icon: '🤝', title: '16. Armut & Soziale Gerechtigkeit', level: 'B1–B2 Thema (Lehrer-Plan)',
+        subtitle: 'Thema deines Lehrers: Zeitungsartikel, Leserbrief, Debatte & Vortrag',
+        core: [
+            ['die Armut', 'poverty', 'Nomen', 'Armut ist auch in reichen Ländern ein ernstes Thema.', 'Poverty is a serious topic even in rich countries.'],
+            ['die Arbeitslosigkeit', 'unemployment', 'Nomen', 'Lange Arbeitslosigkeit führt oft zu finanziellen Problemen.', 'Long unemployment often leads to financial problems.'],
+            ['das Einkommen', 'income', 'Nomen', 'Familien mit niedrigem Einkommen brauchen Unterstützung.', 'Families with low income need support.'],
+            ['die Inflation', 'inflation', 'Nomen', 'Durch die Inflation sind Lebensmittel teurer geworden.', 'Due to inflation, groceries have become more expensive.'],
+            ['die Lebenshaltungskosten', 'cost of living', 'Nomen', 'Die hohen Lebenshaltungskosten belasten viele Haushalte.', 'The high cost of living burdens many households.'],
+            ['die Mietpreise', 'rent prices', 'Nomen', 'Steigende Mietpreise sind in Großstädten ein Problem.', 'Rising rent prices are a problem in big cities.'],
+            ['die Unterstützung', 'support', 'Nomen', 'Staatliche Unterstützung hilft Menschen in Not.', 'State support helps people in need.'],
+            ['die Spende', 'donation', 'Nomen', 'Jede kleine Spende hilft der lokalen Tafel.', 'Every small donation helps the local food bank.'],
+            ['die Tafel', 'food bank', 'Nomen', 'Bei der Tafel erhalten Bedürftige kostenlose Lebensmittel.', 'At the food bank, people in need receive free groceries.'],
+            ['die Chancengleichheit', 'equal opportunity', 'Nomen', 'Gute Bildung schafft echte Chancengleichheit.', 'Good education creates genuine equal opportunity.'],
+            ['die Solidarität', 'solidarity', 'Nomen', 'In Krisenzeiten braucht unsere Gesellschaft Solidarität.', 'In times of crisis our society needs solidarity.'],
+            ['die Ungleichheit', 'inequality', 'Nomen', 'Soziale Ungleichheit muss aktiv bekämpft werden.', 'Social inequality must be actively combated.'],
+            ['die Bildung', 'education', 'Nomen', 'Bildung ist der wichtigste Schutz vor Armut.', 'Education is the most important protection against poverty.'],
+            ['betroffen sein', 'to be affected', 'Verb', 'Immer mehr ältere Menschen sind von Altersarmut betroffen.', 'More and more elderly people are affected by old-age poverty.'],
+            ['bekämpfen', 'to combat / fight', 'Verb', 'Politik und Gesellschaft müssen Armut gemeinsam bekämpfen.', 'Politics and society must combat poverty together.'],
+            ['unterstützen', 'to support', 'Verb', 'Freiwillige Helfer unterstützen soziale Projekte.', 'Volunteer helpers support social projects.'],
+            ['spenden', 'to donate', 'Verb', 'Viele Bürger spenden Kleidung und Lebensmittel.', 'Many citizens donate clothes and food.'],
+            ['bezahlbar', 'affordable', 'Adjektiv', 'Wir brauchen dringend mehr bezahlbare Wohnungen.', 'We urgently need more affordable apartments.'],
+            ['sozial', 'social', 'Adjektiv', 'Soziale Gerechtigkeit stärkt den Zusammenhalt.', 'Social justice strengthens social cohesion.'],
+            ['dringend', 'urgent', 'Adjektiv', 'Hier sind dringende Lösungen notwendig.', 'Urgent solutions are necessary here.']
+        ],
+        sentences: [
+            { de: 'Immer mehr Menschen sind trotz Arbeit von Armut betroffen.', en: 'More and more people are affected by poverty despite working.', sit: 'Meinung', miss: 'betroffen' },
+            { de: 'Die steigenden Mietpreise sind für viele Familien ein Problem.', en: 'Rising rent prices are a problem for many families.', sit: 'Meinung', miss: 'Mietpreise' },
+            { de: 'Der Staat muss Haushalte mit niedrigem Einkommen unterstützen.', en: 'The state must support households with low income.', sit: 'Meinung', miss: 'Einkommen' },
+            { de: 'Gute Bildung ist der beste Schutz vor Arbeitslosigkeit.', en: 'Good education is the best protection against unemployment.', sit: 'Meinung', miss: 'Bildung' },
+            { de: 'Wie können wir in unserer Stadt konkrete Hilfe leisten?', en: 'How can we provide concrete help in our city?', sit: 'Fragen stellen', miss: 'Hilfe' },
+            { de: 'Wir sammeln regelmäßig Lebensmittelspenden für die lokale Tafel.', en: 'We regularly collect food donations for the local food bank.', sit: 'Antworten', miss: 'Tafel' },
+            { de: 'Jedes Kind verdient die gleichen Chancen in der Schule.', en: 'Every child deserves the same opportunities at school.', sit: 'Meinung', miss: 'Chancen' },
+            { de: 'Durch die Inflation sind die Lebenshaltungskosten stark gestiegen.', en: 'Due to inflation, the cost of living has risen sharply.', sit: 'Antworten', miss: 'Inflation' },
+            { de: 'Solidarität bedeutet, schwächere Menschen nicht allein zu lassen.', en: 'Solidarity means not leaving weaker people alone.', sit: 'Meinung', miss: 'Solidarität' },
+            { de: 'Nur gemeinsam können wir soziale Ungleichheit bekämpfen.', en: 'Only together can we combat social inequality.', sit: 'Meinung', miss: 'Ungleichheit' }
+        ],
+        passage: {
+            title: 'Zeitungsartikel: Steigende Lebenshaltungskosten und Armut',
+            paragraphs: [
+                'Obwohl Deutschland ein wirtschaftlich starkes Land ist, sind immer mehr Menschen von Armut betroffen. Durch die Inflation und steigende Mietpreise reicht ein niedriges Einkommen oft kaum noch für den Alltag.',
+                'Soziale Einrichtungen wie die Tafel leisten durch Spenden wichtige Unterstützung. Experten betonen jedoch, dass gute Bildung, faire Löhne und bezahlbare Wohnungen langfristig die besten Mittel sind, um Armut wirksam zu bekämpfen.'
+            ],
+            q: 'Was sind laut Experten langfristig die besten Mittel gegen Armut?',
+            opts: ['Gute Bildung, faire Löhne und bezahlbare Wohnungen', 'Höhere Mietpreise', 'Weniger Schulen', 'Keine Unterstützung'],
+            ans: 0
+        },
+        writing: {
+            kommentar: 'Leserbrief / Kommentar: Wie können Staat und Gesellschaft Armut wirksam bekämpfen?',
+            email: 'Schreibe eine E-Mail an eine soziale Organisation (z.B. die Tafel) und biete deine Hilfe als Freiwilliger an.',
+            redemittel: ['Immer mehr Menschen sind von Armut betroffen.', 'Meiner Meinung nach ist Bildung der beste Schutz...', 'Durch Solidarität und Unterstützung können wir...']
+        },
+        pres: {
+            intro: 'Guten Tag! Heute halte ich meinen Vortrag über das Thema Armut und soziale Gerechtigkeit.',
+            body: 'Hohe Mietpreise und Arbeitslosigkeit sind Hauptursachen. Deshalb brauchen wir bezahlbare Wohnungen und Chancengleichheit.',
+            end: 'Nur durch Solidarität können wir Armut bekämpfen. Vielen Dank für Ihre Aufmerksamkeit!'
+        }
+    }
+];
+
+const SHARED_EVERYDAY_POOL = [
+    ['die Zeit', 'time', 'Nomen', 'Ich habe heute viel Zeit zum Lernen.', 'I have plenty of time to study today.'],
+    ['der Mensch', 'human / person', 'Nomen', 'Jeder Mensch hat eigene Stärken.', 'Every person has their own strengths.'],
+    ['die Stadt', 'city', 'Nomen', 'In der Stadt gibt es viele Kulturangebote.', 'In the city there are many cultural offerings.'],
+    ['das Land', 'country / countryside', 'Nomen', 'Deutschland ist ein schönes Land.', 'Germany is a beautiful country.'],
+    ['die Welt', 'world', 'Nomen', 'Reisen zeigt uns die ganze Welt.', 'Traveling shows us the whole world.'],
+    ['das Problem', 'problem', 'Nomen', 'Für jedes Problem gibt es eine Lösung.', 'For every problem there is a solution.'],
+    ['die Möglichkeit', 'possibility / opportunity', 'Nomen', 'Hier gibt es viele Möglichkeiten.', 'There are many opportunities here.'],
+    ['der Grund', 'reason', 'Nomen', 'Das ist ein guter Grund zum Feiern.', 'That is a good reason to celebrate.'],
+    ['das Ziel', 'goal', 'Nomen', 'Mein Ziel ist es, fließend Deutsch zu sprechen.', 'My goal is to speak German fluently.'],
+    ['der Anfang', 'beginning', 'Nomen', 'Aller Anfang ist schwer, aber es lohnt sich.', 'Every beginning is hard, but it is worth it.'],
+    ['das Ende', 'end', 'Nomen', 'Am Ende wird alles gut.', 'In the end everything will be fine.'],
+    ['die Hilfe', 'help', 'Nomen', 'Vielen Dank für deine schnelle Hilfe!', 'Thank you very much for your quick help!'],
+    ['die Idee', 'idea', 'Nomen', 'Das ist eine großartige Idee!', 'That is a great idea!'],
+    ['der Platz', 'place / seat / square', 'Nomen', 'Ist dieser Platz noch frei?', 'Is this seat still free?'],
+    ['die Seite', 'page / side', 'Nomen', 'Schlagen Sie bitte Seite zehn auf.', 'Please open to page ten.'],
+    ['machen', 'to do / make', 'Verb', 'Was machst du heute Nachmittag?', 'What are you doing this afternoon?'],
+    ['gehen', 'to go / walk', 'Verb', 'Wir gehen zusammen ins Zentrum.', 'We are walking to the center together.'],
+    ['kommen', 'to come', 'Verb', 'Woher kommst du?', 'Where do you come from?'],
+    ['sehen', 'to see', 'Verb', 'Ich sehe dich morgen im Kurs.', 'I will see you tomorrow in class.'],
+    ['hören', 'to hear / listen', 'Verb', 'Ich höre jeden Tag deutsche Podcasts.', 'I listen to German podcasts every day.'],
+    ['lesen', 'to read', 'Verb', 'Lesen erweitert den Wortschatz.', 'Reading expands your vocabulary.'],
+    ['schreiben', 'to write', 'Verb', 'Ich schreibe jeden Abend drei Sätze.', 'I write three sentences every evening.'],
+    ['sprechen', 'to speak', 'Verb', 'Wir sprechen im Unterricht nur Deutsch.', 'We speak only German in class.'],
+    ['finden', 'to find / think', 'Verb', 'Ich finde diesen Text sehr interessant.', 'I find this text very interesting.'],
+    ['geben', 'to give', 'Verb', 'Es gibt viele gute Lernmethoden.', 'There are many good learning methods.'],
+    ['nehmen', 'to take', 'Verb', 'Ich nehme den Bus um acht Uhr.', 'I take the bus at eight o’clock.'],
+    ['bleiben', 'to stay', 'Verb', 'Am Sonntag bleiben wir zu Hause.', 'On Sunday we are staying at home.'],
+    ['brauchen', 'to need', 'Verb', 'Für diese Übung brauchen wir Ruhe.', 'For this exercise we need quiet.'],
+    ['suchen', 'to search / look for', 'Verb', 'Ich suche ein gutes Wörterbuch.', 'I am looking for a good dictionary.'],
+    ['fragen', 'to ask', 'Verb', 'Wenn du etwas nicht weißt, frag einfach!', 'If you don’t know something, just ask!'],
+    ['antworten', 'to answer', 'Verb', 'Sie antwortet immer sehr höflich.', 'She always answers very politely.'],
+    ['glauben', 'to believe / think', 'Verb', 'Ich glaube, das ist richtig.', 'I believe that is correct.'],
+    ['wissen', 'to know (fact)', 'Verb', 'Weißt du, wann der Kurs beginnt?', 'Do you know when the course begins?'],
+    ['können', 'can / to be able to', 'Verb', 'Zusammen können wir viel erreichen.', 'Together we can achieve a lot.'],
+    ['müssen', 'must / to have to', 'Verb', 'Wir müssen regelmäßig üben.', 'We must practice regularly.'],
+    ['wollen', 'to want to', 'Verb', 'Ich will mein Deutsch verbessern.', 'I want to improve my German.'],
+    ['dürfen', 'may / to be allowed to', 'Verb', 'Darf ich hier kurz sitzen?', 'May I sit here briefly?'],
+    ['sollen', 'should', 'Verb', 'Man soll jeden Tag Wasser trinken.', 'One should drink water every day.'],
+    ['wichtig', 'important', 'Adjektiv', 'Diese Wörter sind im Alltag sehr wichtig.', 'These words are very important in everyday life.'],
+    ['richtig', 'correct / right', 'Adjektiv', 'Deine Antwort ist vollkommen richtig.', 'Your answer is completely correct.'],
+    ['falsch', 'wrong / false', 'Adjektiv', 'Keine Angst vor falschen Sätzen!', 'Don’t be afraid of wrong sentences!'],
+    ['einfach', 'easy / simple', 'Adjektiv', 'Mit Übung wird es immer einfacher.', 'With practice it gets easier and easier.'],
+    ['schnell', 'fast / quick', 'Adjektiv', 'Du lernst wirklich sehr schnell!', 'You really learn very fast!'],
+    ['langsam', 'slow', 'Adjektiv', 'Bitte sprechen Sie etwas langsamer.', 'Please speak a little more slowly.'],
+    ['neu', 'new', 'Adjektiv', 'Ich lerne gerne neue Ausdrücke.', 'I like learning new expressions.'],
+    ['alt', 'old', 'Adjektiv', 'Die Altstadt ist über fünfhundert Jahre alt.', 'The old town is over five hundred years old.'],
+    ['groß', 'big / tall', 'Adjektiv', 'Berlin ist eine sehr große Stadt.', 'Berlin is a very big city.'],
+    ['klein', 'small / little', 'Adjektiv', 'Kleine Schritte führen zum Erfolg.', 'Small steps lead to success.'],
+    ['schön', 'beautiful / nice', 'Adjektiv', 'Das ist ein sehr schöner Tag.', 'That is a very nice day.'],
+    ['gut', 'good', 'Adjektiv', 'Dein Deutsch ist schon sehr gut!', 'Your German is already very good!'],
+    ['schlecht', 'bad', 'Adjektiv', 'Bei schlechtem Wetter bleiben wir drinnen.', 'In bad weather we stay indoors.'],
+    ['zusammen', 'together', 'Adverb', 'Zusammen macht das Lernen mehr Spaß.', 'Learning together is more fun.'],
+    ['allein', 'alone', 'Adverb', 'Niemand muss alles allein schaffen.', 'Nobody has to manage everything alone.'],
+    ['besonders', 'especially', 'Adverb', 'Dieser Satz ist besonders nützlich.', 'This sentence is especially useful.'],
+    ['deshalb', 'therefore', 'Adverb', 'Ich möchte fließend sprechen, deshalb übe ich täglich.', 'I want to speak fluently, therefore I practice daily.']
+];
+
+function hydrateWord(arr) {
+    const full = arr[0];
+    const match = full.match(/^(der|die|das)\s+(.+)$/i);
+    return {
+        full,
+        article: match ? match[1].toLowerCase() : '',
+        word: match ? match[2] : full,
+        translation: arr[1],
+        type: arr[2],
+        example: arr[3],
+        exampleEn: arr[4]
+    };
+}
+
+let themes = [];
+function buildAllThemes() {
+    themes = THEME_SEEDS.map((seed, idx) => {
+        const offset = (idx * 7) % SHARED_EVERYDAY_POOL.length;
+        const rotated = [
+            ...SHARED_EVERYDAY_POOL.slice(offset),
+            ...SHARED_EVERYDAY_POOL.slice(0, offset)
+        ];
+        const existingSet = new Set(seed.core.map(w => w[0].toLowerCase()));
+        const extra = rotated.filter(w => !existingSet.has(w[0].toLowerCase())).slice(0, 50);
+        const allRaw = [...seed.core, ...extra];
+        return {
+            ...seed,
+            vocab: allRaw.map(hydrateWord)
+        };
+    });
+
+    try {
+        const custom = JSON.parse(safeGetItem('dtt_v5_custom', '[]'));
+        if (Array.isArray(custom)) custom.forEach(c => themes.push(c));
+    } catch (e) {}
+}
+
+// ============================================================================
+// 3. STATE & PERSISTENCE
+// ============================================================================
+let activeThemeId = 'alltag';
+let activeStep = 1;
+let vocabMode = 'list';
+let vocabFilter = 'all';
+let vocabRate = 1.0;
+let quizType = 'flash';
+let quizScope = 'theme';
+let quizPool = [];
+let quizIdx = 0;
+let fcFlipped = false;
+
+let sentenceMode = 'list';
+let sentenceRate = 1.0;
+let clozeScope = 'theme';
+let clozePool = [];
+let clozeIdx = 0;
+
+let passageRate = 1.0;
+let writingMode = 'kommentar';
+let progress = {};
+let activePopupWord = null;
+
+let isPlayingSeq = false;
+let timerSeconds = 180;
+let timerInterval = null;
+
+function loadProgress() {
+    try {
+        progress = JSON.parse(safeGetItem('dtt_v5_progress', '{}')) || {};
+    } catch (e) { progress = {}; }
+}
+
+function saveProgress() {
+    try {
+        safeSetItem('dtt_v5_progress', JSON.stringify(progress));
+    } catch (e) {}
+}
+
+function getProg(themeId = activeThemeId) {
+    if (!progress[themeId]) {
+        progress[themeId] = {
+            steps: { 1: false, 2: false, 3: false, 4: false, 5: false },
+            words: [],
+            sentences: [],
+            writing: { kommentar: '', email: '' },
+            pres: { intro: '', body: '', end: '' }
+        };
+    }
+    return progress[themeId];
+}
+
+function getTheme() {
+    return themes.find(t => t.id === activeThemeId) || themes[0];
+}
+
+// ============================================================================
+// 4. IOS SPEECH SYNTHESIS UNLOCK & AUDIO ENGINE
+// ============================================================================
+let deVoice = null;
+let speechUnlocked = false;
+let warnedNoVoice = false;
+
+function initVoices() {
+    if (!('speechSynthesis' in window)) return;
+    try {
+        const voices = window.speechSynthesis.getVoices() || [];
+        deVoice = voices.find(v => v.lang === 'de-DE') ||
+                  voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de')) ||
+                  null;
+    } catch (e) {}
+}
+
+if ('speechSynthesis' in window) {
+    initVoices();
+    try {
+        window.speechSynthesis.onvoiceschanged = initVoices;
+    } catch (e) {}
+}
+
+function unlockIOSSpeech() {
+    if (speechUnlocked || !('speechSynthesis' in window)) return;
+    speechUnlocked = true;
+    try {
+        const silent = new SpeechSynthesisUtterance(' ');
+        silent.volume = 0;
+        silent.rate = 1;
+        window.speechSynthesis.speak(silent);
+        initVoices();
+    } catch (e) {}
+}
+
+function stopSpeech() {
+    isPlayingSeq = false;
+    try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (e) {}
+    document.querySelectorAll('.speaking').forEach(el => el.classList.remove('speaking'));
+    const b1 = document.getElementById('play-all-vocab-btn');
+    if (b1) b1.textContent = '▶ Alle abspielen';
+    const b2 = document.getElementById('play-all-sent-btn');
+    if (b2) b2.textContent = '▶ Alle Sätze anhören';
+    const b3 = document.getElementById('play-passage-btn');
+    if (b3) b3.textContent = '▶ Text vorlesen';
+}
+
+function speakDe(text, rate = 1.0, onEnd = null) {
+    if (!('speechSynthesis' in window)) {
+        showToast('Audio wird in dieser Vorschau nicht unterstützt. Öffne die Datei in Safari.');
+        return;
+    }
+    initVoices();
+    if (!deVoice && !warnedNoVoice) {
+        warnedNoVoice = true;
+        showToast('Tipp: Lade unter iPhone Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch eine Stimme herunter.', 5000);
+    }
+    try {
+        window.speechSynthesis.cancel();
+        // Small tick after cancel prevents iOS Safari speech queue freeze
+        setTimeout(() => {
+            try {
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'de-DE';
+                if (deVoice) u.voice = deVoice;
+                u.rate = rate;
+                if (onEnd) u.onend = onEnd;
+                u.onerror = () => { if (onEnd) onEnd(); };
+                window.speechSynthesis.speak(u);
+            } catch (err) {}
+        }, 30);
+    } catch (e) {}
+}
+
+// ============================================================================
+// 5. IPHONE QUICK LOOK DETECTION & MOBILE DRAWER
+// ============================================================================
+function checkIOSBanner() {
+    const dismissed = safeGetItem('dtt_ios_banner_dismissed', '0');
+    if (dismissed === '1') return;
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isFile = window.location && window.location.protocol === 'file:';
+    if (isIOS || isFile) {
+        document.getElementById('ios-tip-banner').classList.remove('hidden');
+    }
+}
+
+function openMobileDrawer() {
+    document.getElementById('sidebar-drawer').classList.add('open');
+    document.getElementById('sidebar-backdrop').classList.add('open');
+}
+
+function closeMobileDrawer() {
+    document.getElementById('sidebar-drawer').classList.remove('open');
+    document.getElementById('sidebar-backdrop').classList.remove('open');
+}
+
+// ============================================================================
+// 6. GLOBAL STATS & SIDEBAR RENDERING
+// ============================================================================
+function updateHeaderStats() {
+    let totalW = 0, learnedW = 0, totalS = 0, learnedS = 0;
+    themes.forEach(t => {
+        totalW += t.vocab.length;
+        totalS += (t.sentences || []).length;
+        const p = getProg(t.id);
+        learnedW += p.words.length;
+        learnedS += p.sentences.length;
+    });
+    document.getElementById('hdr-words').textContent = `✓ ${learnedW} / ${totalW}`;
+    document.getElementById('hdr-sentences').textContent = `✓ ${learnedS} / ${totalS}`;
+    document.getElementById('total-sent-badge').textContent = totalS;
+    document.getElementById('sidebar-word-total').textContent = `${totalW} Wörter`;
+    const pct = (totalW + totalS) > 0 ? Math.round(((learnedW + learnedS) / (totalW + totalS)) * 100) : 0;
+    document.getElementById('hdr-bar').style.width = `${pct}%`;
+}
+
+function renderSidebar() {
+    const list = document.getElementById('theme-list');
+    list.innerHTML = '';
+    themes.forEach(t => {
+        const p = getProg(t.id);
+        const pct = t.vocab.length ? Math.round((p.words.length / t.vocab.length) * 100) : 0;
+        const btn = document.createElement('button');
+        btn.className = `theme-btn ${t.id === activeThemeId ? 'active' : ''}`;
+        btn.setAttribute('data-action', 'select-theme');
+        btn.setAttribute('data-theme-id', t.id);
+        btn.innerHTML = `
+            <div class="theme-btn-top">
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${t.icon} ${t.title}</span>
+                <span class="theme-badge">${p.words.length}/${t.vocab.length}</span>
+            </div>
+            <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+        `;
+        list.appendChild(btn);
+    });
+}
+
+function selectTheme(id) {
+    stopSpeech();
+    closeMobileDrawer();
+    activeThemeId = id;
+    quizIdx = 0;
+    fcFlipped = false;
+    clozeIdx = 0;
+    const filterInput = document.getElementById('theme-word-filter');
+    if (filterInput) filterInput.value = '';
+    resetTimer();
+    renderAll();
+}
+
+function onGlobalSearch() {
+    const q = document.getElementById('global-search').value.trim().toLowerCase();
+    const clearBtn = document.getElementById('clear-search');
+    const box = document.getElementById('global-search-results');
+    if (!q) {
+        clearBtn.style.display = 'none';
+        box.style.display = 'none';
+        return;
+    }
+    clearBtn.style.display = 'flex';
+    box.style.display = 'block';
+    box.innerHTML = '';
+
+    const hits = [];
+    themes.forEach(t => {
+        t.vocab.forEach(v => {
+            if (v.full.toLowerCase().includes(q) || v.translation.toLowerCase().includes(q)) {
+                hits.push({ kind: 'word', t, item: v });
+            }
+        });
+        (t.sentences || []).forEach(s => {
+            if (s.de.toLowerCase().includes(q) || s.en.toLowerCase().includes(q)) {
+                hits.push({ kind: 'sent', t, item: s });
+            }
+        });
+    });
+
+    if (hits.length === 0) {
+        box.innerHTML = '<div style="font-size:12.5px; color:var(--text-muted); padding:8px;">Keine Treffer gefunden.</div>';
+        return;
+    }
+    hits.slice(0, 20).forEach(h => {
+        const b = document.createElement('button');
+        b.className = 'search-hit';
+        if (h.kind === 'word') {
+            b.setAttribute('data-action', 'jump-word');
+            b.setAttribute('data-theme-id', h.t.id);
+            b.setAttribute('data-word', h.item.word);
+            b.setAttribute('data-say', h.item.full);
+            b.innerHTML = `<span><strong>${h.item.full}</strong> (${h.item.translation})</span><span>${h.t.icon}</span>`;
+        } else {
+            b.setAttribute('data-action', 'jump-sent');
+            b.setAttribute('data-theme-id', h.t.id);
+            b.setAttribute('data-say', h.item.de);
+            b.innerHTML = `<span>💬 ${h.item.de}</span><span>${h.t.icon}</span>`;
+        }
+        box.appendChild(b);
+    });
+}
+
+function clearGlobalSearch() {
+    document.getElementById('global-search').value = '';
+    onGlobalSearch();
+}
+
+// ============================================================================
+// 7. THEME HEADER & STEP NAVIGATION
+// ============================================================================
+function renderThemeHeader() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    document.getElementById('theme-level').textContent = t.level;
+    document.getElementById('theme-word-prog').textContent = `${p.words.length} / ${t.vocab.length} Wörter`;
+    document.getElementById('theme-sent-prog').textContent = `${p.sentences.length} / ${(t.sentences || []).length} Sätze`;
+    document.getElementById('theme-title').textContent = `${t.icon} ${t.title}`;
+    document.getElementById('theme-subtitle').textContent = t.subtitle;
+
+    for (let i = 1; i <= 5; i++) {
+        const tab = document.getElementById(`tab-${i}`);
+        if (tab) tab.classList.toggle('active', activeStep === i);
+        const dot = document.getElementById(`dot-${i}`);
+        if (dot) dot.classList.toggle('done', !!p.steps[i]);
+        const bnav = document.getElementById(`bnav-${i}`);
+        if (bnav) bnav.classList.toggle('active', activeStep === i);
+        const bdot = document.getElementById(`bdot-${i}`);
+        if (bdot) bdot.classList.toggle('done', !!p.steps[i]);
+    }
+
+    const doneBtn = document.getElementById('step-done-btn');
+    if (p.steps[activeStep]) {
+        doneBtn.className = 'btn btn-success';
+        doneBtn.textContent = '✓ Schritt erledigt!';
+    } else {
+        doneBtn.className = 'btn';
+        doneBtn.textContent = '○ Schritt abhaken';
+    }
+}
+
+function setStep(step) {
+    stopSpeech();
+    activeStep = Number(step);
+    for (let i = 1; i <= 5; i++) {
+        document.getElementById(`step-view-${i}`).classList.toggle('hidden', i !== activeStep);
+    }
+    renderThemeHeader();
+    if (activeStep === 1) renderVocab();
+    if (activeStep === 2) renderSentences();
+    if (activeStep === 3) renderPassage();
+    if (activeStep === 4) renderWriting();
+    if (activeStep === 5) renderPresentation();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+}
+
+function toggleStepDone() {
+    const p = getProg();
+    p.steps[activeStep] = !p.steps[activeStep];
+    saveProgress();
+    renderThemeHeader();
+}
+
+// ============================================================================
+// 8. STEP 1: WORTSCHATZ & MINI-TRAINER
+// ============================================================================
+function setVocabMode(mode) {
+    stopSpeech();
+    vocabMode = mode;
+    document.getElementById('vmode-list').className = mode === 'list' ? 'btn btn-primary' : 'btn';
+    document.getElementById('vmode-quiz').className = mode === 'quiz' ? 'btn btn-primary' : 'btn';
+    document.getElementById('vocab-audio-controls').classList.toggle('hidden', mode !== 'list');
+    document.getElementById('vocab-filter-row').classList.toggle('hidden', mode !== 'list');
+    document.getElementById('vocab-grid').classList.toggle('hidden', mode !== 'list');
+    document.getElementById('vocab-trainer').classList.toggle('hidden', mode === 'list');
+    if (mode === 'list') renderVocab();
+    else { buildQuizPool(); renderQuiz(); }
+}
+
+function setVocabRate(r) {
+    vocabRate = Number(r);
+    document.getElementById('vrate-1').classList.toggle('active', vocabRate === 1.0);
+    document.getElementById('vrate-075').classList.toggle('active', vocabRate === 0.75);
+}
+
+function setVocabFilter(f) {
+    vocabFilter = f;
+    ['all', 'noun', 'verb', 'other', 'unlearned'].forEach(k => {
+        document.getElementById(`vfilt-${k}`).classList.toggle('active', k === f);
+    });
+    renderVocab();
+}
+
+function getFilteredVocab() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    const q = (document.getElementById('theme-word-filter').value || '').trim().toLowerCase();
+    return t.vocab.filter(v => {
+        if (vocabFilter === 'noun' && v.type !== 'Nomen') return false;
+        if (vocabFilter === 'verb' && v.type !== 'Verb') return false;
+        if (vocabFilter === 'other' && (v.type === 'Nomen' || v.type === 'Verb')) return false;
+        if (vocabFilter === 'unlearned' && p.words.includes(v.full)) return false;
+        if (q && !v.full.toLowerCase().includes(q) && !v.translation.toLowerCase().includes(q)) return false;
+        return true;
+    });
+}
+
+function renderVocab() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    const list = getFilteredVocab();
+    const grid = document.getElementById('vocab-grid');
+    grid.innerHTML = '';
+
+    list.forEach((v, idx) => {
+        const isLearned = p.words.includes(v.full);
+        let wordHtml = `<span class="word-main">${v.full}</span>`;
+        if (v.article) {
+            wordHtml = `<span class="word-main"><span class="art-${v.article}">${v.article}</span> ${v.word}</span>`;
+        }
+        const card = document.createElement('div');
+        card.id = `vcard-${idx}`;
+        card.className = `vocab-card ${isLearned ? 'learned' : ''}`;
+        card.innerHTML = `
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                    <div>${wordHtml}<div class="word-trans">${v.translation}</div></div>
+                    <span class="word-type">${v.type}</span>
+                </div>
+                <div class="word-ex" style="margin-top:8px;">
+                    „${v.example}“
+                    <em>${v.exampleEn}</em>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:8px;">
+                <button class="btn btn-sm btn-dark" style="flex:1;" data-action="say-vocab" data-say="${escapeAttr(v.full + '. ' + v.example)}">🔊 Anhören</button>
+                <button class="btn btn-sm ${isLearned ? 'btn-success' : ''}" style="flex:1;" data-action="learn-word" data-word="${escapeAttr(v.full)}">${isLearned ? '✓ Gelernt' : 'Lernen'}</button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function toggleLearnWord(fullWord, themeId = activeThemeId) {
+    const p = getProg(themeId);
+    const i = p.words.indexOf(fullWord);
+    if (i >= 0) p.words.splice(i, 1);
+    else p.words.push(fullWord);
+    saveProgress();
+    updateHeaderStats();
+    renderSidebar();
+    renderThemeHeader();
+    if (activeStep === 1 && vocabMode === 'list') renderVocab();
+}
+
+function playAllVocab() {
+    if (isPlayingSeq) { stopSpeech(); return; }
+    const list = getFilteredVocab();
+    if (!list.length) return;
+    isPlayingSeq = true;
+    document.getElementById('play-all-vocab-btn').textContent = '⏹ Stopp';
+    let i = 0;
+    function step() {
+        document.querySelectorAll('.vocab-card').forEach(c => c.classList.remove('speaking'));
+        if (!isPlayingSeq || i >= list.length) { stopSpeech(); return; }
+        const card = document.getElementById(`vcard-${i}`);
+        if (card) {
+            card.classList.add('speaking');
+            try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }
+        const item = list[i++];
+        speakDe(`${item.full}. ${item.example}`, vocabRate, () => setTimeout(step, 500));
+    }
+    step();
+}
+
+// Quiz & Flashcards
+function setQuizType(type) {
+    quizType = type;
+    document.getElementById('qtype-flash').classList.toggle('active', type === 'flash');
+    document.getElementById('qtype-audio').classList.toggle('active', type === 'audio');
+    document.getElementById('flashcard-area').classList.toggle('hidden', type !== 'flash');
+    document.getElementById('audioquiz-area').classList.toggle('hidden', type === 'flash');
+    renderQuiz();
+}
+
+function setQuizScope(scope) {
+    quizScope = scope;
+    document.getElementById('qscope-theme').classList.toggle('active', scope === 'theme');
+    document.getElementById('qscope-all').classList.toggle('active', scope === 'all');
+    quizIdx = 0;
+    buildQuizPool();
+    renderQuiz();
+}
+
+function buildQuizPool() {
+    if (quizScope === 'theme') {
+        const t = getTheme();
+        quizPool = t.vocab.map(v => ({ ...v, themeId: t.id }));
+    } else {
+        const all = [];
+        themes.forEach(t => t.vocab.forEach(v => all.push({ ...v, themeId: t.id })));
+        quizPool = all.sort(() => 0.5 - Math.random());
+    }
+}
+
+function renderQuiz() {
+    if (!quizPool.length) buildQuizPool();
+    if (quizIdx >= quizPool.length) quizIdx = 0;
+    const item = quizPool[quizIdx];
+    document.getElementById('quiz-counter').textContent = `${quizIdx + 1} / ${quizPool.length}`;
+
+    if (quizType === 'flash') {
+        fcFlipped = false;
+        document.getElementById('fc-type').textContent = item.type;
+        document.getElementById('fc-front').textContent = item.full;
+        document.getElementById('fc-trans').textContent = item.translation;
+        document.getElementById('fc-ex').textContent = `„${item.example}“`;
+        document.getElementById('fc-back').classList.add('hidden');
+    } else {
+        document.getElementById('audio-quiz-feedback').textContent = '';
+        const optsBox = document.getElementById('audio-quiz-options');
+        optsBox.innerHTML = '';
+        const distractors = quizPool.filter(w => w.full !== item.full).sort(() => 0.5 - Math.random()).slice(0, 3);
+        const choices = [item, ...distractors].sort(() => 0.5 - Math.random());
+        choices.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-opt';
+            btn.textContent = c.translation;
+            btn.setAttribute('data-action', 'answer-audio-quiz');
+            btn.setAttribute('data-correct', c.full === item.full ? '1' : '0');
+            btn.setAttribute('data-answer-label', `${item.full} (${item.translation})`);
+            optsBox.appendChild(btn);
+        });
+        speakDe(item.full, 0.85);
+    }
+}
+
+function flipFlashcard() {
+    fcFlipped = !fcFlipped;
+    document.getElementById('fc-back').classList.toggle('hidden', !fcFlipped);
+    if (fcFlipped) speakCurrentQuizWord();
+}
+
+function speakCurrentQuizWord() {
+    const item = quizPool[quizIdx];
+    if (item) speakDe(item.full, 0.85);
+}
+
+function markFlashcardLearned() {
+    const item = quizPool[quizIdx];
+    if (item && !getProg(item.themeId).words.includes(item.full)) {
+        toggleLearnWord(item.full, item.themeId);
+    }
+    nextQuizItem();
+}
+
+function nextQuizItem() {
+    quizIdx = (quizIdx + 1) % quizPool.length;
+    renderQuiz();
+}
+
+// ============================================================================
+// 9. STEP 2: WICHTIGE SÄTZE & LÜCKENTEXT
+// ============================================================================
+function setSentenceMode(mode) {
+    stopSpeech();
+    sentenceMode = mode;
+    document.getElementById('smode-list').className = mode === 'list' ? 'btn btn-primary' : 'btn';
+    document.getElementById('smode-cloze').className = mode === 'cloze' ? 'btn btn-primary' : 'btn';
+    document.getElementById('sentence-audio-controls').classList.toggle('hidden', mode !== 'list');
+    document.getElementById('sentences-list').classList.toggle('hidden', mode !== 'list');
+    document.getElementById('cloze-trainer').classList.toggle('hidden', mode === 'list');
+    if (mode === 'list') renderSentences();
+    else { buildClozePool(); renderCloze(); }
+}
+
+function setSentenceRate(r) {
+    sentenceRate = Number(r);
+    document.getElementById('srate-1').classList.toggle('active', sentenceRate === 1.0);
+    document.getElementById('srate-075').classList.toggle('active', sentenceRate === 0.75);
+}
+
+function renderSentences() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    const list = t.sentences || [];
+    const box = document.getElementById('sentences-list');
+    box.innerHTML = '';
+
+    list.forEach((s, idx) => {
+        const isLearned = p.sentences.includes(s.de);
+        const card = document.createElement('div');
+        card.id = `scard-${idx}`;
+        card.className = `sentence-card ${isLearned ? 'learned' : ''}`;
+        card.innerHTML = `
+            <div style="flex:1; min-width:220px;">
+                <span class="badge badge-indigo">${s.sit}</span>
+                <div class="sentence-de">„${s.de}“</div>
+                <div class="sentence-en">${s.en}</div>
+            </div>
+            <div class="pill-group">
+                <button class="btn btn-sm btn-dark" data-action="say-sent" data-say="${escapeAttr(s.de)}">🔊 Anhören</button>
+                <button class="btn btn-sm btn-soft" data-action="ins-sent" data-ins="${escapeAttr(s.de)}" data-theme-id="${t.id}">+ Schreiben</button>
+                <button class="btn btn-sm ${isLearned ? 'btn-success' : ''}" data-action="learn-sent" data-sent="${escapeAttr(s.de)}" data-theme-id="${t.id}">${isLearned ? '✓ Kann ich' : 'Merken'}</button>
+            </div>
+        `;
+        box.appendChild(card);
+    });
+}
+
+function toggleLearnSentence(de, themeId = activeThemeId) {
+    const p = getProg(themeId);
+    const i = p.sentences.indexOf(de);
+    if (i >= 0) p.sentences.splice(i, 1);
+    else p.sentences.push(de);
+    saveProgress();
+    updateHeaderStats();
+    renderThemeHeader();
+    if (activeStep === 2 && sentenceMode === 'list') renderSentences();
+    if (document.getElementById('sentences-modal').classList.contains('open')) renderSentencesModal();
+}
+
+function playAllSentences() {
+    if (isPlayingSeq) { stopSpeech(); return; }
+    const list = getTheme().sentences || [];
+    if (!list.length) return;
+    isPlayingSeq = true;
+    document.getElementById('play-all-sent-btn').textContent = '⏹ Stopp';
+    let i = 0;
+    function step() {
+        document.querySelectorAll('.sentence-card').forEach(c => c.classList.remove('speaking'));
+        if (!isPlayingSeq || i >= list.length) { stopSpeech(); return; }
+        const card = document.getElementById(`scard-${i}`);
+        if (card) {
+            card.classList.add('speaking');
+            try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+        }
+        const item = list[i++];
+        speakDe(item.de, sentenceRate, () => setTimeout(step, 600));
+    }
+    step();
+}
+
+function insertIntoWriting(sentence, themeId = activeThemeId) {
+    closeSentencesModal();
+    if (themeId !== activeThemeId) activeThemeId = themeId;
+    const p = getProg(activeThemeId);
+    const cur = p.writing[writingMode] || '';
+    p.writing[writingMode] = cur ? `${cur} ${sentence}` : sentence;
+    saveProgress();
+    setStep(4);
+    showToast('✓ Satz in Schreiben eingefügt!');
+}
+
+// Cloze Trainer
+function setClozeScope(scope) {
+    clozeScope = scope;
+    document.getElementById('cscope-theme').classList.toggle('active', scope === 'theme');
+    document.getElementById('cscope-all').classList.toggle('active', scope === 'all');
+    clozeIdx = 0;
+    buildClozePool();
+    renderCloze();
+}
+
+function buildClozePool() {
+    if (clozeScope === 'theme') {
+        clozePool = [...(getTheme().sentences || [])];
+    } else {
+        const all = [];
+        themes.forEach(t => (t.sentences || []).forEach(s => all.push(s)));
+        clozePool = all.sort(() => 0.5 - Math.random());
+    }
+}
+
+function renderCloze() {
+    if (!clozePool.length) buildClozePool();
+    if (clozeIdx >= clozePool.length) clozeIdx = 0;
+    const item = clozePool[clozeIdx];
+    document.getElementById('cloze-counter').textContent = `${clozeIdx + 1} / ${clozePool.length}`;
+    document.getElementById('cloze-sit').textContent = item.sit;
+    document.getElementById('cloze-en').textContent = item.en;
+    document.getElementById('cloze-feedback').textContent = '';
+
+    const target = item.miss || item.de.split(' ')[1];
+    const re = new RegExp(target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    document.getElementById('cloze-text').innerHTML = item.de.replace(re, '<span style="background:#fde047; padding:0 10px; border-radius:6px; border-bottom:2px solid #ca8a04;">_____</span>');
+
+    const allMiss = [];
+    themes.forEach(t => (t.sentences || []).forEach(s => { if (s.miss && s.miss !== target) allMiss.push(s.miss); }));
+    const distractors = allMiss.sort(() => 0.5 - Math.random()).slice(0, 3);
+    const choices = [target, ...distractors].sort(() => 0.5 - Math.random());
+
+    const opts = document.getElementById('cloze-options');
+    opts.innerHTML = '';
+    choices.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'quiz-opt';
+        b.textContent = c;
+        b.setAttribute('data-action', 'answer-cloze');
+        b.setAttribute('data-choice', c);
+        b.setAttribute('data-target', target);
+        b.setAttribute('data-full', item.de);
+        opts.appendChild(b);
+    });
+}
+
+function speakCloze() {
+    const item = clozePool[clozeIdx];
+    if (item) speakDe(item.de, 0.9);
+}
+
+function nextCloze() {
+    clozeIdx = (clozeIdx + 1) % clozePool.length;
+    renderCloze();
+}
+
+// ============================================================================
+// 10. STEP 3: LESEN & HÖREN
+// ============================================================================
+function setPassageRate(r) {
+    passageRate = Number(r);
+    document.getElementById('prate-1').classList.toggle('active', passageRate === 1.0);
+    document.getElementById('prate-075').classList.toggle('active', passageRate === 0.75);
+}
+
+function renderPassage() {
+    const t = getTheme();
+    const p = t.passage;
+    activePopupWord = null;
+    document.getElementById('word-popup').style.display = 'none';
+    document.getElementById('passage-title').textContent = p.title;
+
+    const body = document.getElementById('passage-body');
+    body.innerHTML = '';
+
+    const vocabMap = {};
+    t.vocab.forEach(v => {
+        if (v.word.length >= 4) vocabMap[v.word.toLowerCase()] = v;
+    });
+
+    p.paragraphs.forEach(para => {
+        const pEl = document.createElement('p');
+        const tokens = para.split(/(\s+|[.,!?;:„“"()])/);
+        tokens.forEach(tok => {
+            const clean = tok.toLowerCase();
+            if (vocabMap[clean]) {
+                const span = document.createElement('span');
+                span.className = 'hl-word';
+                span.textContent = tok;
+                span.setAttribute('data-action', 'show-popup-word');
+                span.setAttribute('data-word-key', clean);
+                pEl.appendChild(span);
+            } else {
+                pEl.appendChild(document.createTextNode(tok));
+            }
+        });
+        body.appendChild(pEl);
+    });
+
+    document.getElementById('comp-q').textContent = p.q;
+    document.getElementById('comp-fb').textContent = '';
+    const opts = document.getElementById('comp-opts');
+    opts.innerHTML = '';
+    p.opts.forEach((optText, idx) => {
+        const b = document.createElement('button');
+        b.className = 'quiz-opt';
+        b.textContent = optText;
+        b.setAttribute('data-action', 'answer-comp');
+        b.setAttribute('data-correct', idx === p.ans ? '1' : '0');
+        opts.appendChild(b);
+    });
+}
+
+function showWordPopupByKey(cleanKey) {
+    const t = getTheme();
+    const v = t.vocab.find(item => item.word.toLowerCase() === cleanKey);
+    if (!v) return;
+    activePopupWord = v;
+    const pop = document.getElementById('word-popup');
+    pop.style.display = 'flex';
+    document.getElementById('popup-word').textContent = v.full;
+    document.getElementById('popup-trans').textContent = v.translation;
+    document.getElementById('popup-ex').textContent = `„${v.example}“`;
+    speakDe(v.full, 0.9);
+}
+
+function togglePassageAudio() {
+    if (isPlayingSeq) { stopSpeech(); return; }
+    const p = getTheme().passage;
+    isPlayingSeq = true;
+    document.getElementById('play-passage-btn').textContent = '⏹ Stopp';
+    speakDe(p.paragraphs.join(' '), passageRate, () => stopSpeech());
+}
+
+// ============================================================================
+// 11. STEP 4: SCHREIBEN
+// ============================================================================
+function setWritingMode(mode) {
+    writingMode = mode;
+    document.getElementById('wmode-kommentar').className = mode === 'kommentar' ? 'btn btn-primary' : 'btn';
+    document.getElementById('wmode-email').className = mode === 'email' ? 'btn btn-primary' : 'btn';
+    renderWriting();
+}
+
+function renderWriting() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    document.getElementById('writing-prompt').textContent =
+        writingMode === 'kommentar' ? t.writing.kommentar : t.writing.email;
+
+    const chips = document.getElementById('redemittel-chips');
+    chips.innerHTML = '';
+    const phrases = [...t.writing.redemittel, ...(t.sentences || []).slice(0, 3).map(s => s.de)];
+    phrases.forEach(ph => {
+        const b = document.createElement('button');
+        b.className = 'pill';
+        b.textContent = ph;
+        b.setAttribute('data-action', 'insert-chip');
+        b.setAttribute('data-phrase', ph);
+        chips.appendChild(b);
+    });
+
+    document.getElementById('writing-box').value = p.writing[writingMode] || '';
+    onWritingInput();
+}
+
+function onWritingInput() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    const val = document.getElementById('writing-box').value;
+    p.writing[writingMode] = val;
+    saveProgress();
+
+    const wordsTyped = val.trim() ? val.trim().split(/\s+/).length : 0;
+    document.getElementById('word-count-stat').textContent = `${wordsTyped} Wörter geschrieben`;
+
+    const lower = val.toLowerCase();
+    const sorted = t.vocab.map(v => ({
+        v,
+        used: lower.includes(v.word.toLowerCase())
+    })).sort((a, b) => (b.used ? 1 : 0) - (a.used ? 1 : 0));
+
+    const usedCount = sorted.filter(x => x.used).length;
+    document.getElementById('used-words-badge').textContent = `${usedCount} / ${t.vocab.length}`;
+
+    const list = document.getElementById('writing-checklist');
+    list.innerHTML = '';
+    sorted.forEach(item => {
+        const row = document.createElement('div');
+        row.className = `check-item ${item.used ? 'used' : ''}`;
+        row.innerHTML = `<span>${item.used ? '✓ ' : ''}${item.v.full}</span><span style="font-size:11px; opacity:0.75;">${item.v.translation}</span>`;
+        list.appendChild(row);
+    });
+}
+
+function copyWritingText() {
+    const box = document.getElementById('writing-box');
+    box.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    showToast('✓ Text in die Zwischenablage kopiert!');
+}
+
+// ============================================================================
+// 12. STEP 5: PRÄSENTATION & 3-MINUTE TIMER
+// ============================================================================
+function renderPresentation() {
+    const t = getTheme();
+    const p = getProg(t.id);
+    document.getElementById('pres-intro').value = p.pres.intro || t.pres.intro;
+    document.getElementById('pres-body').value = p.pres.body || t.pres.body;
+    document.getElementById('pres-end').value = p.pres.end || t.pres.end;
+}
+
+function savePres() {
+    const p = getProg();
+    p.pres.intro = document.getElementById('pres-intro').value;
+    p.pres.body = document.getElementById('pres-body').value;
+    p.pres.end = document.getElementById('pres-end').value;
+    saveProgress();
+}
+
+function speakPresentation() {
+    const full = [
+        document.getElementById('pres-intro').value,
+        document.getElementById('pres-body').value,
+        document.getElementById('pres-end').value
+    ].join(' ');
+    speakDe(full, 0.95);
+}
+
+function updateTimerDisplay() {
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    document.getElementById('pres-timer').textContent = `${m}:${s}`;
+}
+
+function toggleTimer() {
+    const btn = document.getElementById('timer-toggle-btn');
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = '▶ Start';
+    } else {
+        btn.textContent = '⏸ Pause';
+        timerInterval = setInterval(() => {
+            if (timerSeconds > 0) {
+                timerSeconds--;
+                updateTimerDisplay();
+            } else {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = '✓ Fertig!';
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+    timerSeconds = 180;
+    document.getElementById('timer-toggle-btn').textContent = '▶ Start';
+    updateTimerDisplay();
+}
+
+// ============================================================================
+// 13. MODALS: TOP 160+ SENTENCES & CUSTOM THEME
+// ============================================================================
+function openSentencesModal() {
+    closeMobileDrawer();
+    document.getElementById('sentences-modal').classList.add('open');
+    renderSentencesModal();
+}
+
+function closeSentencesModal() {
+    document.getElementById('sentences-modal').classList.remove('open');
+}
+
+function renderSentencesModal() {
+    const q = (document.getElementById('modal-sent-search').value || '').trim().toLowerCase();
+    const box = document.getElementById('modal-sent-list');
+    box.innerHTML = '';
+
+    themes.forEach(t => {
+        (t.sentences || []).forEach(s => {
+            if (q && !s.de.toLowerCase().includes(q) && !s.en.toLowerCase().includes(q) && !t.title.toLowerCase().includes(q)) return;
+            const learned = getProg(t.id).sentences.includes(s.de);
+            const row = document.createElement('div');
+            row.className = `sentence-card ${learned ? 'learned' : ''}`;
+            row.innerHTML = `
+                <div style="flex:1; min-width:200px;">
+                    <span class="badge">${t.icon} ${t.title}</span>
+                    <span class="badge badge-indigo">${s.sit}</span>
+                    <div class="sentence-de" style="font-size:15px;">„${s.de}“</div>
+                    <div class="sentence-en">${s.en}</div>
+                </div>
+                <div class="pill-group">
+                    <button class="btn btn-sm btn-dark" data-action="say-sent" data-say="${escapeAttr(s.de)}">🔊</button>
+                    <button class="btn btn-sm btn-soft" data-action="ins-sent" data-ins="${escapeAttr(s.de)}" data-theme-id="${t.id}">+ Schreiben</button>
+                    <button class="btn btn-sm ${learned ? 'btn-success' : ''}" data-action="learn-sent" data-sent="${escapeAttr(s.de)}" data-theme-id="${t.id}">${learned ? '✓' : 'Merken'}</button>
+                </div>
+            `;
+            box.appendChild(row);
+        });
+    });
+}
+
+function openCustomModal() {
+    document.getElementById('custom-modal').classList.add('open');
+}
+
+function closeCustomModal() {
+    document.getElementById('custom-modal').classList.remove('open');
+}
+
+function saveCustomTheme() {
+    const title = document.getElementById('cust-title').value.trim();
+    if (!title) { showToast('Bitte gib einen Thementitel ein.'); return; }
+    const sub = document.getElementById('cust-sub').value.trim() || 'Eigenes Thema';
+    const rawLines = document.getElementById('cust-words').value.split('\n').filter(Boolean);
+    const words = rawLines.map(line => {
+        const parts = line.split('|').map(x => x.trim());
+        return hydrateWord([parts[0] || 'das Wort', parts[1] || 'word', 'Nomen', parts[2] || parts[0], '']);
+    });
+    if (!words.length) {
+        words.push(hydrateWord(['das Beispiel', 'example', 'Nomen', 'Das ist ein gutes Beispiel.', 'That is a good example.']));
+    }
+    const text = document.getElementById('cust-text').value.trim();
+    const newTheme = {
+        id: 'cust_' + Date.now(),
+        icon: '✨',
+        title: `${themes.length + 1}. ${title}`,
+        subtitle: sub,
+        level: 'Eigenes Thema',
+        vocab: words,
+        sentences: words.slice(0, 8).map(w => ({ de: w.example, en: w.translation, sit: 'Alltag', miss: w.word })),
+        passage: {
+            title: `Lesetext: ${title}`,
+            paragraphs: text ? text.split('\n').filter(Boolean) : [`In diesem Thema lernst du wichtige Wörter rund um ${title}.`],
+            q: `Worum geht es in diesem Thema?`,
+            opts: [title, 'Wetterbericht', 'Sportnachrichten', 'Fahrplan'],
+            ans: 0
+        },
+        writing: {
+            kommentar: `Schreibe einen kurzen Kommentar zum Thema „${title}“.`,
+            email: `Schreibe eine E-Mail über das Thema „${title}“.`,
+            redemittel: ['Meiner Meinung nach...', 'Ein wichtiger Punkt ist...']
+        },
+        pres: {
+            intro: `Heute spreche ich über ${title}.`,
+            body: `Besonders wichtig sind dabei folgende Punkte...`,
+            end: `Vielen Dank für Ihre Aufmerksamkeit!`
+        }
+    };
+
+    try {
+        const existing = JSON.parse(safeGetItem('dtt_v5_custom', '[]'));
+        existing.push(newTheme);
+        safeSetItem('dtt_v5_custom', JSON.stringify(existing));
+    } catch (e) {}
+
+    themes.push(newTheme);
+    closeCustomModal();
+    selectTheme(newTheme.id);
+    showToast('✓ Neues Thema gespeichert!');
+}
+
+function escapeAttr(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+}
+
+// ============================================================================
+// 14. SINGLE BULLETPROOF EVENT DELEGATION FOR IPHONE & DESKTOP
+// ============================================================================
+document.body.addEventListener('click', function(e) {
+    // Unlock iOS Web Speech API on first user tap anywhere
+    unlockIOSSpeech();
+
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+
+    const action = target.getAttribute('data-action');
+    switch (action) {
+        case 'open-drawer':
+            openMobileDrawer();
+            break;
+        case 'close-drawer':
+            closeMobileDrawer();
+            break;
+        case 'dismiss-ios-banner':
+            document.getElementById('ios-tip-banner').classList.add('hidden');
+            safeSetItem('dtt_ios_banner_dismissed', '1');
+            break;
+        case 'clear-search':
+            clearGlobalSearch();
+            break;
+        case 'select-theme':
+            selectTheme(target.getAttribute('data-theme-id'));
+            break;
+        case 'jump-word':
+            selectTheme(target.getAttribute('data-theme-id'));
+            setStep(1);
+            setVocabMode('list');
+            document.getElementById('theme-word-filter').value = target.getAttribute('data-word') || '';
+            renderVocab();
+            speakDe(target.getAttribute('data-say'));
+            break;
+        case 'jump-sent':
+            selectTheme(target.getAttribute('data-theme-id'));
+            setStep(2);
+            setSentenceMode('list');
+            speakDe(target.getAttribute('data-say'));
+            break;
+        case 'set-step':
+            setStep(target.getAttribute('data-step'));
+            break;
+        case 'toggle-step-done':
+            toggleStepDone();
+            break;
+        case 'set-vocab-mode':
+            setVocabMode(target.getAttribute('data-mode'));
+            break;
+        case 'set-vocab-rate':
+            setVocabRate(target.getAttribute('data-rate'));
+            break;
+        case 'set-vocab-filter':
+            setVocabFilter(target.getAttribute('data-filter'));
+            break;
+        case 'play-all-vocab':
+            playAllVocab();
+            break;
+        case 'say-vocab':
+            speakDe(target.getAttribute('data-say'), vocabRate);
+            break;
+        case 'learn-word':
+            toggleLearnWord(target.getAttribute('data-word'));
+            break;
+        case 'set-quiz-type':
+            setQuizType(target.getAttribute('data-qtype'));
+            break;
+        case 'set-quiz-scope':
+            setQuizScope(target.getAttribute('data-qscope'));
+            break;
+        case 'flip-flashcard':
+            flipFlashcard();
+            break;
+        case 'speak-quiz-word':
+            speakCurrentQuizWord();
+            break;
+        case 'mark-fc-learned':
+            markFlashcardLearned();
+            break;
+        case 'next-quiz-item':
+            nextQuizItem();
+            break;
+        case 'answer-audio-quiz': {
+            const fb = document.getElementById('audio-quiz-feedback');
+            if (target.getAttribute('data-correct') === '1') {
+                target.classList.add('correct');
+                fb.style.color = 'var(--success)';
+                fb.textContent = `✓ Richtig! ${target.getAttribute('data-answer-label')}`;
+            } else {
+                target.classList.add('wrong');
+                fb.style.color = 'var(--die)';
+                fb.textContent = `✗ Das Wort war: ${target.getAttribute('data-answer-label')}`;
+            }
+            break;
+        }
+        case 'set-sent-mode':
+            setSentenceMode(target.getAttribute('data-mode'));
+            break;
+        case 'set-sent-rate':
+            setSentenceRate(target.getAttribute('data-rate'));
+            break;
+        case 'play-all-sent':
+            playAllSentences();
+            break;
+        case 'say-sent':
+            speakDe(target.getAttribute('data-say'), sentenceRate);
+            break;
+        case 'ins-sent':
+            insertIntoWriting(target.getAttribute('data-ins'), target.getAttribute('data-theme-id'));
+            break;
+        case 'learn-sent':
+            toggleLearnSentence(target.getAttribute('data-sent'), target.getAttribute('data-theme-id'));
+            break;
+        case 'set-cloze-scope':
+            setClozeScope(target.getAttribute('data-cscope'));
+            break;
+        case 'speak-cloze':
+            speakCloze();
+            break;
+        case 'next-cloze':
+            nextCloze();
+            break;
+        case 'answer-cloze': {
+            const choice = target.getAttribute('data-choice');
+            const ansTarget = target.getAttribute('data-target');
+            const full = target.getAttribute('data-full');
+            const fb = document.getElementById('cloze-feedback');
+            if (choice.toLowerCase() === ansTarget.toLowerCase()) {
+                target.classList.add('correct');
+                document.getElementById('cloze-text').textContent = full;
+                fb.style.color = 'var(--success)';
+                fb.textContent = '✓ Perfekt!';
+                speakDe(full, 0.9);
+            } else {
+                target.classList.add('wrong');
+                fb.style.color = 'var(--die)';
+                fb.textContent = '✗ Probiere ein anderes Wort!';
+            }
+            break;
+        }
+        case 'set-passage-rate':
+            setPassageRate(target.getAttribute('data-rate'));
+            break;
+        case 'toggle-passage-audio':
+            togglePassageAudio();
+            break;
+        case 'show-popup-word':
+            showWordPopupByKey(target.getAttribute('data-word-key'));
+            break;
+        case 'speak-popup':
+            if (activePopupWord) speakDe(activePopupWord.full, 0.9);
+            break;
+        case 'answer-comp': {
+            const fb = document.getElementById('comp-fb');
+            if (target.getAttribute('data-correct') === '1') {
+                target.classList.add('correct');
+                fb.style.color = 'var(--success)';
+                fb.textContent = '✓ Richtig verstanden!';
+            } else {
+                target.classList.add('wrong');
+                fb.style.color = 'var(--die)';
+                fb.textContent = '✗ Lies den Text noch einmal genau durch.';
+            }
+            break;
+        }
+        case 'set-writing-mode':
+            setWritingMode(target.getAttribute('data-wmode'));
+            break;
+        case 'insert-chip': {
+            const ph = target.getAttribute('data-phrase');
+            const box = document.getElementById('writing-box');
+            box.value = box.value ? `${box.value} ${ph}` : ph;
+            onWritingInput();
+            break;
+        }
+        case 'copy-writing':
+            copyWritingText();
+            break;
+        case 'toggle-timer':
+            toggleTimer();
+            break;
+        case 'reset-timer':
+            resetTimer();
+            break;
+        case 'speak-pres':
+            speakPresentation();
+            break;
+        case 'open-sentences-modal':
+            openSentencesModal();
+            break;
+        case 'close-sentences-modal':
+            closeSentencesModal();
+            break;
+        case 'open-custom':
+            openCustomModal();
+            break;
+        case 'close-custom':
+            closeCustomModal();
+            break;
+        case 'save-custom':
+            saveCustomTheme();
+            break;
+    }
+});
+
+// Input listeners
+document.getElementById('global-search').addEventListener('input', onGlobalSearch);
+document.getElementById('theme-word-filter').addEventListener('input', renderVocab);
+document.getElementById('writing-box').addEventListener('input', onWritingInput);
+document.getElementById('modal-sent-search').addEventListener('input', renderSentencesModal);
+['pres-intro', 'pres-body', 'pres-end'].forEach(id => {
+    document.getElementById(id).addEventListener('input', savePres);
+});
+
+// ============================================================================
+// 15. INITIALIZE APP
+// ============================================================================
+function renderAll() {
+    updateHeaderStats();
+    renderSidebar();
+    renderThemeHeader();
+    setStep(activeStep);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    checkIOSBanner();
+    loadProgress();
+    buildAllThemes();
+    renderAll();
+});
+</script>
+</body>
+</html>
