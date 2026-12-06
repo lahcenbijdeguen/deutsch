@@ -1414,77 +1414,78 @@
                 <div class="toolbar" style="justify-content:center;">
                     <button class="pill active" id="glevel-all" data-action="set-gram-level" data-glevel="all">Alle (A1–C2)</button>
                     <button class="pill" id="glevel-a1a2" data-action="set-gram-level" data-glevel="A1-A2">A1–A2</button>
-                    <button class="pill" id="glevel-b1b2" data-action="set-gram-level" data-glevel="B1-B2">B1–B2</button>
-                    <button class="pill" id="glevel-c1" data-action="set-gram-level" data-glevel="C1">C1–C2</button>
-                </div>
-                <div style="font-size:12px; font-weight:700; color:var(--primary);" id="gdrill-counter">1 / 12</div>
-                <div style="background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px; margin:14px 0;">
-                    <div class="badges" style="justify-content:center; margin-bottom:8px;">
-                        <span class="badge badge-indigo" id="gdrill-lvl">A1</span>
-                        <span class="badge badge-amber" id="gdrill-cat">Konjugation</span>
-                    </div>
-                    <p style="font-size:18px; font-weight:700; margin:10px 0;" id="gdrill-prompt"></p>
-                    <p style="font-size:13px; color:var(--text-muted);" id="gdrill-hint"></p>
-                    <button class="btn btn-sm btn-dark" style="margin-top:10px;" data-action="speak-gdrill">🔊 Satz anhören</button>
-                </div>
-                <div class="quiz-options" id="gdrill-options"></div>
-                <div id="gdrill-feedback" style="font-weight:700; font-size:13.5px; min-height:24px; margin-bottom:10px;"></div>
-                <button class="btn btn-primary" data-action="next-gdrill">Nächste Aufgabe →</button>
-            </div>
-        </section>
-    </main>
-</div>
-
-<!-- Fixed Mobile Bottom Navigation Bar (< 768px) -->
-<nav class="bottom-nav" style="grid-template-columns: repeat(6, 1fr);" aria-label="Hauptnavigation">
-    <button class="bottom-nav-btn active" id="bnav-1" data-action="set-step" data-step="1">
-        <span class="b-dot" id="bdot-1"></span>
-        <span class="b-ico">📖</span>
-        <span>Wörter</span>
-    </button>
-    <button class="bottom-nav-btn" id="bnav-2" data-action="set-step" data-step="2">
-        <span class="b-dot" id="bdot-2"></span>
-        <span class="b-ico">💬</span>
-        <span>Sätze</span>
-    </button>
-    <button class="bottom-nav-btn" id="bnav-3" data-action="set-step" data-step="3">
+    <button class="bottom-nav-btn active" id="bnav-3" data-action="set-step" data-step="3">
         <span class="b-dot" id="bdot-3"></span>
-        <span class="b-ico">🎧</span>
+        <span class="b-ico">📖</span>
         <span>Lesen</span>
     </button>
     <button class="bottom-nav-btn" id="bnav-4" data-action="set-step" data-step="4">
         <span class="b-dot" id="bdot-4"></span>
         <span class="b-ico">✍️</span>
-        <span>Text</span>
+        <span>Schreiben</span>
     </button>
     <button class="bottom-nav-btn" id="bnav-5" data-action="set-step" data-step="5">
         <span class="b-dot" id="bdot-5"></span>
         <span class="b-ico">🎤</span>
-        <span>Rede</span>
+        <span>Sprechen</span>
     </button>
     <button class="bottom-nav-btn" id="bnav-6" data-action="set-step" data-step="6">
         <span class="b-dot" id="bdot-6"></span>
         <span class="b-ico">📐</span>
-        <span>Gramm.</span>
+        <span>Grammatik</span>
     </button>
 </nav>
 
-<!-- Modal: All 160+ Everyday Sentences -->
-<div class="modal-backdrop" id="sentences-modal">
+<div id="sentences-modal" class="modal-backdrop">
     <div class="modal-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; gap:8px;">
-            <div>
-                <h3 style="font-size:17px; font-weight:800;">💬 Top 160+ Alltags-Sätze</h3>
-                <p style="font-size:12px; color:var(--text-muted);">Anhören, merken oder direkt ins Schreiben einfügen.</p>
-            </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+            <h3 style="font-size:17px; font-weight:800;">💬 Alltags-Sätze</h3>
             <button class="btn btn-sm" data-action="close-sentences-modal">✕ Schließen</button>
         </div>
         <div style="margin-top:10px;">
-            <input type="text" id="modal-sent-search" placeholder="Satz auf Deutsch oder Englisch suchen..." style="width:100%; min-height:44px; padding:9px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+            <input type="text" id="modal-sent-search" placeholder="Sätze oder Themen suchen..." style="width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
         </div>
         <div class="modal-body" id="modal-sent-list"></div>
     </div>
 </div>
+
+    <div id="custom-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                <h3 style="font-size:17px; font-weight:800;">✨ Eigenes Thema erstellen</h3>
+                <button class="btn btn-sm" data-action="close-custom">✕ Schließen</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Titel des Themas</label>
+                    <input id="cust-title" type="text" placeholder="z.B. Wohnen & Miete" style="width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Untertitel / Niveau</label>
+                    <input id="cust-sub" type="text" placeholder="z.B. A2–B1 Alltag" style="width:100%; min-height:44px; padding:8px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Wörter (eine Zeile pro Wort: <code>das Wort | meaning | Beispielsatz</code>)</label>
+                    <textarea id="cust-words" rows="4" placeholder="die Miete | rent | Die Miete ist hoch." style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;"></textarea>
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">Lesetext (optional)</label>
+                    <textarea id="cust-text" rows="3" placeholder="Kurzer deutscher Lesetext..." style="width:100%; padding:8px 12px; border:1px solid var(--border); border-radius:10px; font-size:16px;"></textarea>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button class="btn" data-action="close-custom">Abbrechen</button>
+                    <button class="btn btn-primary" data-action="save-custom">Thema speichern</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="route-notice-bar" class="ios-banner hidden" style="position:fixed; bottom:calc(14px + var(--safe-bottom)); left:14px; right:14px; z-index:85; border-radius:12px; box-shadow:0 12px 28px rgba(0,0,0,0.25);">
+        <div id="route-notice-text">
+            <strong>Hinweis zur Domain / Weiterleitung:</strong> Falls ein Unterlink (z. B. <code>/grammatik</code>) auf dem Server nicht existiert, nutze diese Startseite (<code>/index.html</code>).
+        </div>
+        <button class="ios-banner-close" id="route-notice-close" aria-label="Hinweis schließen">✕</button>
+    </div>
 
 <script>
 // ============================================================================
@@ -5601,14 +5602,41 @@ document.getElementById('hdr-lang-select').addEventListener('change', function(e
 document.getElementById('global-search').addEventListener('input', onGlobalSearch);
 document.getElementById('theme-word-filter').addEventListener('input', renderVocab);
 document.getElementById('writing-box').addEventListener('input', onWritingInput);
-document.getElementById('modal-sent-search').addEventListener('input', renderSentencesModal);
+const modalSentSearch = document.getElementById('modal-sent-search');
+if (modalSentSearch) modalSentSearch.addEventListener('input', renderSentencesModal);
 ['pres-intro', 'pres-body', 'pres-end'].forEach(id => {
-    document.getElementById(id).addEventListener('input', savePres);
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', savePres);
 });
 
 // ============================================================================
 // 15. INITIALIZE APP
 // ============================================================================
+function handleDeepLinkRoute() {
+    try {
+        const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        const path = (window.location.pathname || '').toLowerCase();
+        if (hash.includes('grammatik') || hash.includes('grammar') || path.endsWith('/grammatik') || path.endsWith('/grammar')) {
+            setStep(6);
+            return;
+        }
+        const stepMatch = hash.match(/step[-_]?([1-6])/);
+        if (stepMatch) {
+            setStep(Number(stepMatch[1]));
+            return;
+        }
+        // If deployed on a host and opened at a sub-path other than '/' or '/index.html', show a helpful note
+        const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        const isRoot = path === '/' || path === '' || path.endsWith('/index.html') || path.endsWith('/deutsch-thema-trainer.html');
+        if (isHttp && !isRoot) {
+            const bar = document.getElementById('route-notice-bar');
+            const closeBtn = document.getElementById('route-notice-close');
+            if (bar) bar.classList.remove('hidden');
+            if (closeBtn) closeBtn.addEventListener('click', () => bar.classList.add('hidden'), { once: true });
+        }
+    } catch (e) {}
+}
+
 function renderAll() {
     updateHeaderStats();
     renderSidebar();
@@ -5632,6 +5660,7 @@ window.addEventListener('DOMContentLoaded', () => {
     applyExplanationLang(safeGetItem('dtt_expl_lang', 'en'));
     checkIOSBanner();
     renderAll();
+    handleDeepLinkRoute();
 });
 </script>
 </body>
